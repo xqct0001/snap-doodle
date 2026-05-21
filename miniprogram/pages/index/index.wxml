@@ -1,0 +1,66 @@
+<view class="page">
+  <view class="image-section">
+    <view class="image-upload {{imagePath ? 'has-image' : ''}}" bindtap="onChooseImage">
+      <image wx:if="{{imagePath}}" src="{{imagePath}}" mode="aspectFill" class="preview-img" />
+      <view wx:else class="upload-placeholder">
+        <text class="upload-icon">+</text>
+        <text class="upload-text">选择照片</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="style-section">
+    <view class="section-header">
+      <text class="section-title">风格库</text>
+    </view>
+
+    <scroll-view class="category-scroll" scroll-x="true" show-scrollbar="{{false}}">
+      <view
+        wx:for="{{categories}}"
+        wx:key="categoryId"
+        class="category-tab {{selectedCategory === item.categoryId ? 'active' : ''}}"
+        data-id="{{item.categoryId}}"
+        bindtap="onSelectCategory"
+      >
+        <text class="category-tab-icon">{{item.icon}}</text>
+        <text class="category-tab-text">{{item.displayName}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="style-grid">
+      <view
+        wx:for="{{filteredStyles}}"
+        wx:key="styleId"
+        class="style-card {{selectedStyle === item.styleId ? 'active' : ''}}"
+        data-id="{{item.styleId}}"
+        bindtap="onSelectStyle"
+      >
+        <image
+          wx:if="{{item.previewImage}}"
+          class="style-thumb-image"
+          src="{{item.previewImage}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="style-thumb-fallback" style="{{item.previewStyle}}">
+          <text class="style-thumb-badge">{{item.categoryIcon}}</text>
+        </view>
+
+        <view class="style-card-body">
+          <text class="style-name">{{item.displayName}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button
+      class="generate-btn"
+      hover-class="btn-hover"
+      disabled="{{!imagePath || !selectedStyle || loading}}"
+      loading="{{loading}}"
+      bindtap="onGenerate"
+    >
+      一键生成
+    </button>
+  </view>
+</view>

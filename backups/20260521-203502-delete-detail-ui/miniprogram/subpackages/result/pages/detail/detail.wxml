@@ -1,0 +1,84 @@
+<view class="page">
+  <view class="meta-bar">
+    <text class="meta-style">{{displayStyleName}}</text>
+    <view class="status-badge {{statusClass}}">
+      <text>{{statusText}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{resolving}}" class="resolving-state">
+    <view class="spinner"></view>
+    <text class="resolving-text">图片加载中...</text>
+  </view>
+
+  <view wx:else class="content">
+    <view class="image-section">
+      <text class="section-label">原图</text>
+      <view class="image-card" bindtap="onPreviewOriginal">
+        <image
+          wx:if="{{originalUrl}}"
+          src="{{originalUrl}}"
+          mode="aspectFit"
+          class="img"
+          lazy-load="{{true}}"
+        />
+        <view wx:else class="img-empty">
+          <text class="img-empty-text">图片不可用</text>
+        </view>
+        <view wx:if="{{originalUrl}}" class="zoom-badge">
+          <text class="zoom-badge-text">点击查看大图</text>
+        </view>
+      </view>
+      <button
+        wx:if="{{originalUrl}}"
+        class="action-btn"
+        hover-class="btn-hover"
+        bindtap="onDownloadOriginal"
+      >保存原图</button>
+    </view>
+
+    <view wx:if="{{isSuccess}}" class="image-section">
+      <text class="section-label">结果图</text>
+      <view class="image-card" bindtap="onPreviewResult">
+        <image
+          wx:if="{{resultUrl}}"
+          src="{{resultUrl}}"
+          mode="aspectFit"
+          class="img"
+          lazy-load="{{true}}"
+        />
+        <view wx:else class="img-empty">
+          <text class="img-empty-text">图片不可用</text>
+        </view>
+        <view wx:if="{{resultUrl}}" class="zoom-badge">
+          <text class="zoom-badge-text">点击查看大图</text>
+        </view>
+      </view>
+      <button
+        wx:if="{{resultUrl}}"
+        class="action-btn primary"
+        hover-class="btn-hover"
+        bindtap="onDownloadResult"
+      >保存结果图</button>
+    </view>
+
+    <view wx:if="{{isProcessing}}" class="processing-hint">
+      <view class="spinner small"></view>
+      <text class="processing-hint-text">生成还在后台处理中，完成后会自动更新。</text>
+    </view>
+
+    <view wx:if="{{isFailed}}" class="fail-hint">
+      <text class="fail-hint-text">这次生成没有成功，你可以先保存原图后再重新尝试。</text>
+      <text wx:if="{{errorMessage}}" class="fail-hint-reason">失败原因：{{errorMessage}}</text>
+    </view>
+
+    <view wx:if="{{canDelete}}" class="detail-actions">
+      <button
+        class="action-btn danger"
+        hover-class="btn-hover"
+        disabled="{{deleting}}"
+        bindtap="onDelete"
+      >{{deleting ? '删除中...' : '删除作品'}}</button>
+    </view>
+  </view>
+</view>

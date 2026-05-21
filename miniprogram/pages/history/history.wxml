@@ -1,0 +1,43 @@
+<view class="page">
+  <view wx:if="{{jobs.length === 0 && !loading && !serverLoading}}" class="empty-state">
+    <view class="empty-icon"></view>
+    <text class="empty-title">还没有作品</text>
+    <text class="empty-desc">先去生成一张作品，这里就会自动显示。</text>
+    <button class="empty-btn" hover-class="btn-hover" bindtap="onGoCreate">去创作</button>
+  </view>
+
+  <view wx:else class="list">
+    <view
+      wx:for="{{jobs}}"
+      wx:key="rowKey"
+      class="job-card"
+      data-localjobid="{{item.localJobId}}"
+      data-jobid="{{item.jobId}}"
+      data-resultfileid="{{item.resultFileId}}"
+      data-originalfileid="{{item.originalFileId}}"
+      data-styleid="{{item.styleId}}"
+      bindtap="onTapJob"
+    >
+      <view class="job-thumb-wrap">
+        <image wx:if="{{item.thumbSrc}}" class="job-thumb" src="{{item.thumbSrc}}" mode="aspectFill" />
+        <view wx:else class="job-thumb placeholder">
+          <text>图</text>
+        </view>
+      </view>
+      <view class="job-info">
+        <text class="job-style">{{item.displayStyleName}}</text>
+        <text class="job-time">{{item.displayTime}}</text>
+      </view>
+      <view class="job-status {{item.statusClass}}">
+        <text>{{item.statusText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{serverLoading}}" class="loading-more">
+      <text>加载中...</text>
+    </view>
+    <view wx:elif="{{!serverHasMore && jobs.length > 0}}" class="no-more">
+      <text>没有更多了</text>
+    </view>
+  </view>
+</view>

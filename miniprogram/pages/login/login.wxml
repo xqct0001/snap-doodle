@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="login-panel">
+    <view class="brand-mark">S</view>
+    <text class="title">登录 SnapDoodle</text>
+    <text class="subtitle">保存作品记录，同步生成进度。</text>
+    <button
+      class="login-btn"
+      hover-class="btn-hover"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+      bindtap="onLogin"
+    >
+      微信一键登录
+    </button>
+  </view>
+</view>

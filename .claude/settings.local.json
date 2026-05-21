@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Remove-Item *)",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\modelRouter.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\handlers\\\\generate.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\handlers\\\\deleteJob.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\handlers\\\\getHistory.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\handlers\\\\getJob.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloudfunctions\\\\api\\\\index.js\")",
+      "Bash(node *)",
+      "Bash(where cloudbase *)",
+      "Bash(cloudbase --version)",
+      "Bash(cloudbase functions:deploy *)",
+      "Bash(cloudbase functions:config *)",
+      "Bash(cloudbase functions:detail *)",
+      "Bash(cloudbase functions:invoke *)",
+      "Bash(cloudbase storage *)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\" | Select-Object -First 5 | Out-String; Add-Type -AssemblyName System.Drawing; $path = \"C:\\\\Users\\\\qiyue\\\\Desktop\\\\snap-doodle\\\\cloud_generate_smoke.jpg\"; $bmp = New-Object System.Drawing.Bitmap 768, 768; $graphics = [System.Drawing.Graphics]::FromImage\\($bmp\\); $graphics.Clear\\([System.Drawing.Color]::FromArgb\\(255, 246, 240, 232\\)\\); $brush = New-Object System.Drawing.SolidBrush\\([System.Drawing.Color]::FromArgb\\(255, 255, 107, 157\\)\\); $graphics.FillEllipse\\($brush, 220, 180, 330, 330\\); $pen = New-Object System.Drawing.Pen\\([System.Drawing.Color]::White, 12\\); $graphics.DrawEllipse\\($pen, 220, 180, 330, 330\\); $graphics.Dispose\\(\\); $brush.Dispose\\(\\); $pen.Dispose\\(\\); $bmp.Save\\($path, [System.Drawing.Imaging.ImageFormat]::Jpeg\\); $bmp.Dispose\\(\\); Write-Output $path)"
+    ]
+  }
+}

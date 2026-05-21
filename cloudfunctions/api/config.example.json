@@ -1,0 +1,11 @@
+{
+  "timeout": 300,
+  "envVariables": {
+    "OPENAI_API_KEY": "YOUR_API_KEY_HERE",
+    "OPENAI_BASE_URL": "https://YOUR_AI_PROXY_HOST",
+    "OPENAI_IMAGE_MODEL": "gpt-image-2",
+    "OPENAI_TEXT_MODEL": "gpt-5.2",
+    "QWEN_BASE_URL": "https://YOUR_QWEN_PROXY_HOST",
+    "QWEN_API_KEY": "YOUR_QWEN_API_KEY_HERE"
+  }
+}

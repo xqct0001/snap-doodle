@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Comparison Board</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f2ed;
+      --paper: #fffdfa;
+      --ink: #2a2522;
+      --muted: #7b7068;
+      --line: #e3d8cf;
+      --accent: #d7628a;
+      --accent-soft: #f7d9e4;
+      --missing: #faf6f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .quick-nav a {
+      display: grid;
+      gap: 4px;
+      min-height: 82px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 250, 0.72);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .quick-nav span {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quick-nav strong {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .quick-nav em {
+      color: var(--muted);
+      font-size: 12px;
+      font-style: normal;
+    }
+
+    .entry {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(70, 48, 33, 0.08);
+    }
+
+    .entry + .entry {
+      margin-top: 28px;
+    }
+
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .image-panel {
+      background: var(--paper);
+      padding: 16px;
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .image-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      background: #181512;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .image-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 880px;
+      object-fit: contain;
+      background: #181512;
+    }
+
+    .missing-original {
+      min-height: 360px;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--missing);
+      border: 1px dashed #cbbdb3;
+      border-radius: 6px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .content {
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .prompt-box {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #2a2522;
+      color: #fff7f0;
+      border-radius: 6px;
+      padding: 16px;
+      font-family: "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .notes li {
+      border: 1px solid var(--accent-soft);
+      background: #fff5f8;
+      color: #6e2f45;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        width: min(100% - 24px, 1180px);
+        padding-top: 24px;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-nav {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      h2 {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>生成图 Prompt 对比整理</h1>
+      <p class="intro">独立 HTML 文件，仅用于整理原图、生成图和提示词，不关联小程序代码。</p>
+      <nav class="quick-nav" aria-label="条目目录">
+        <a href="#entry-001">
+          <span>001</span>
+          <strong>Milan Chibi Scrapbook</strong>
+          <em>生成图已填，原图待补</em>
+        </a>
+        <a href="#entry-002">
+          <span>002</span>
+          <strong>Minimal Diptych Sticker</strong>
+          <em>生成图已填，原图待补</em>
+        </a>
+        <a href="#entry-003">
+          <span>003</span>
+          <strong>3A Game CG Landscape</strong>
+          <em>生成图已填，原图待补</em>
+        </a>
+        <a href="#entry-004">
+          <span>004</span>
+          <strong>陶喆 / 二十二 Music Poster</strong>
+          <em>生成图已填，人物海报例子</em>
+        </a>
+      </nav>
+    </header>
+
+    <article class="entry" id="entry-001">
+      <div class="entry-head">
+        <div>
+          <h2>001 - Milan Chibi Scrapbook Vacation</h2>
+          <div class="meta">状态：已填入生成图和整理后的提示词；原图未提供</div>
+        </div>
+        <div class="meta">素材：milan-chibi-scrapbook-result-01.jpg</div>
+      </div>
+
+      <div class="compare-grid">
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>原图</span>
+            <span>未提供</span>
+          </div>
+          <div class="missing-original">
+            当前条目只提供了效果图。后续补原图后，可替换为对应原图预览。
+          </div>
+        </section>
+
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>生成图</span>
+            <span>Chibi / Milan / Scrapbook</span>
+          </div>
+          <div class="image-wrap">
+            <img src="./prompt-comparison-assets/milan-chibi-scrapbook-result-01.jpg" alt="Milan Chibi scrapbook generated result">
+          </div>
+        </section>
+      </div>
+
+      <div class="content">
+        <section>
+          <p class="section-title">整理后的可复制提示词</p>
+          <pre class="prompt-box">以提供的人像照片为主体，保留主角的身份、五官特征、发型、服装质感和整体气质。移除主角周围的其他人物和杂乱干扰，让主角成为画面中心。
+
+在图像周围添加多个可爱的小型 Chibi 风格“迷你版”主角。每个迷你角色都要拥有大头、明亮的大眼睛、生动的面部表情，并与主角的发型、发色、妆容和服装保持一致。
+
+描绘每个迷你版本在意大利米兰进行不同的度假相关活动，例如：在 Duomo di Milano 前吃 gelato、骑粉色 Vespa、在咖啡馆喝 cappuccino、购物、吃意面、拿相机拍照、享受阳光和城市街景。
+
+整体做成复古剪贴簿 / 旅行手帐拼贴风格：使用撕纸边、胶带、拼贴照片块、暖棕色纸张纹理和柔和复古色调。用白色和粉色墨水添加俏皮的手绘涂鸦和手写笔记来增强图像效果，包含箭头、星星、爱心、闪光、草图线条、相机小图标、花朵和贴纸感装饰。
+
+添加关于意大利米兰的可爱手写度假主题短语，例如：“Holiday in MILAN”、“Duomo di Milano”、“Gelato”、“Ciao!”、“Milan vibes”、“La dolce vita”、“Every corner is a postcard”、“Living my Italian dream”。文字应像真实手写笔记，白色与粉色为主，融入画面，不要遮挡主角五官。
+
+画面氛围：甜美、精致、浪漫、旅行日记、小红书手帐感、可爱 Chibi 插画与真实人像融合。高细节，清晰，柔和暖光，画面丰富但不混乱。</pre>
+        </section>
+
+        <section>
+          <p class="section-title">原始提交提示词</p>
+          <pre class="prompt-box">移除主角周围的其他人物，在图像周围添加多个可爱的小型 Chibi风格"迷你版"主角。每个迷你角色都应拥有大头，生动的面部表情，并与她的发型和服装保持一致。描绘每个迷你版本在{argument name="location"default="意大利"}进行不同的{argumentname="vacationactivities"default="度假相关活动"}。以剪贴簿风格，用白色和粉色的墨水添加俏皮的手绘涂鸦和手写笔记来增强图像效果。包含箭头，星星，爱心，闪光和草图线条等元素。添加关于意大利米兰的可爱手写{argument name="theme"default="度假主题短语"}.</pre>
+        </section>
+
+        <section>
+          <p class="section-title">风格要点</p>
+          <ul class="notes">
+            <li>保留真人主角身份</li>
+            <li>移除周围其他人物</li>
+            <li>多个迷你 Chibi 分身</li>
+            <li>米兰度假活动</li>
+            <li>旅行手帐剪贴簿</li>
+            <li>白色与粉色手写涂鸦</li>
+            <li>可读短句需贴合画面</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <article class="entry" id="entry-002">
+      <div class="entry-head">
+        <div>
+          <h2>002 - Minimal Diptych Sticker Concept</h2>
+          <div class="meta">状态：已填入生成图和提示词；原图未提供</div>
+        </div>
+        <div class="meta">素材：minimal-diptych-sticker-result-02.png</div>
+      </div>
+
+      <div class="compare-grid">
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>原图</span>
+            <span>未提供独立原图</span>
+          </div>
+          <div class="missing-original">
+            当前条目已生成目标图。后续补原图文件后，可在这里显示独立原图。
+          </div>
+        </section>
+
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>生成图</span>
+            <span>AI 生成 / 已落地</span>
+          </div>
+          <div class="image-wrap">
+            <img src="./prompt-comparison-assets/minimal-diptych-sticker-result-02.png" alt="Minimal diptych sticker generated result">
+          </div>
+        </section>
+      </div>
+
+      <div class="content">
+        <section>
+          <p class="section-title">整理后的可复制提示词</p>
+          <pre class="prompt-box">将输入照片处理成一件极简主义双联概念艺术作品，保持原始图片比例不变。
+
+画面采用上下二联结构。上半部分使用纯度极高、干净通透的纯色背景，颜色应简洁鲜明，不出现杂乱纹理。正中央放置一个从原图主体提取出的高度细节化、逼真的剪贴贴纸，贴纸边缘有清晰的白色描边，并带有轻微阴影，让贴纸像真实贴在画面上。
+
+贴纸下方添加一行极简短句，文字内容可按主题填写或留空。字体使用简洁、优雅、复古的打字机衬线字体，字号克制，排版居中，整体留白充足。
+
+下半部分保留原本照片作为主体画面，尽量保持原照片的构图、比例、自然光和真实质感。整体画面简洁有序，上下分区边界干净，视觉中心明确。
+
+影像风格：全画幅相机拍摄，自然光，电影感，轻微怀旧氛围，干净高级，构图平衡。不要改变图片比例，不要添加无关元素，不要过度装饰，不要让文字遮挡主体。</pre>
+        </section>
+
+        <section>
+          <p class="section-title">原始提交提示词</p>
+          <pre class="prompt-box">一件极简主义的双联概念艺术作品。上半部分是纯度极高的背景。正中央是一张高度细节化、逼真的图片主体剪贴贴纸，贴纸边缘有清晰的白色边框。贴纸下方写着“   ”，字体采用简洁优雅的复古打字机衬线字体。下半部分采用原本照片。构图简洁有序。全画幅相机拍摄，自然光，营造出电影感和怀旧氛围。保持图片比例不变。</pre>
+        </section>
+
+        <section>
+          <p class="section-title">风格要点</p>
+          <ul class="notes">
+            <li>上下双联结构</li>
+            <li>高纯度纯色背景</li>
+            <li>主体剪贴贴纸</li>
+            <li>白色贴纸描边</li>
+            <li>复古打字机衬线字体</li>
+            <li>下半部分保留原照片</li>
+            <li>电影感与怀旧氛围</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <article class="entry" id="entry-003">
+      <div class="entry-head">
+        <div>
+          <h2>003 - 3A Game CG Landscape Render</h2>
+          <div class="meta">状态：已填入生成图和提示词；原图截图待补本地文件</div>
+        </div>
+        <div class="meta">素材：aaa-game-cg-landscape-result-03.png</div>
+      </div>
+
+      <div class="compare-grid">
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>原图</span>
+            <span>聊天截图待落地</span>
+          </div>
+          <div class="missing-original">
+            原图已在对话中提供，但没有本地文件路径。请补图片路径后替换为真实预览。
+          </div>
+        </section>
+
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>生成图</span>
+            <span>AI 生成 / 已落地</span>
+          </div>
+          <div class="image-wrap">
+            <img src="./prompt-comparison-assets/aaa-game-cg-landscape-result-03.png" alt="3A game CG landscape generated result">
+          </div>
+        </section>
+      </div>
+
+      <div class="content">
+        <section>
+          <p class="section-title">整理后的可复制提示词</p>
+          <pre class="prompt-box">将输入的景观照片改造成 3A 游戏 CG 渲染风格景观，呈现虚幻引擎 5 级别的画面质感。保留原始景观的主要地形结构、视角和空间关系，但整体重新渲染为高级游戏场景画面。
+
+画面需要电影级光影表现，细节极度丰富且真实。整体明亮通透，曝光充足且略偏高，色彩干净透明，高饱和但自然。天空清澈通透，蓝天纯净，云层柔软立体，有明显层次感。
+
+加入清晰的方向光，形成明确的光影对比和长阴影。体积光清晰可见，用来增强空间纵深感。远景空气透视明显，山体、城市、河流和植被层次分明。
+
+地面、岩石和建筑表面需要有适度反光与高光点，增强画面材质质感，但不要过度湿润。暗部干净不发灰，高光通透但不死白，整体使用高动态范围成像 HDR 效果。
+
+整体视觉干净清爽，轻微发光感，画面清晰锐利，真实且具有高级游戏 CG 质感。不要做成卡通插画，不要低清，不要雾霾脏灰，不要过度锐化，不要改变主体景观逻辑。</pre>
+        </section>
+
+        <section>
+          <p class="section-title">原始提交提示词</p>
+          <pre class="prompt-box">修改成3 A游戏CG渲染风格景观，虚幻引擎5级画面质 感，电影级光影表现，细节极度丰富真实，整体画面明亮通透，曝光充足偏高，色彩干净通透，高饱和自然，天空清澈通透，蓝天纯净，云层桑软立体，具有明显层次感。清晰方向光，形成明显光影对比与长阴影，体积光清晰可见，增强空间纵深感，地面具有适度反光与高光点，增强画面质感但不过度湿润，远景空气透视明显，层次分明，整体画面干净清爽，高动态范围成像(HDR)高光通透不死白，暗部干净不发灰，整体视觉具有轻微发光感，画面清晰锐利，真实且具有高级游戏质愿感生成图片</pre>
+        </section>
+
+        <section>
+          <p class="section-title">风格要点</p>
+          <ul class="notes">
+            <li>3A 游戏 CG 景观</li>
+            <li>虚幻引擎 5 级质感</li>
+            <li>电影级方向光</li>
+            <li>明亮高曝光</li>
+            <li>清澈蓝天与立体云层</li>
+            <li>体积光与空气透视</li>
+            <li>HDR 高光通透</li>
+            <li>干净锐利真实</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <article class="entry" id="entry-004">
+      <div class="entry-head">
+        <div>
+          <h2>004 - 陶喆 / 二十二 Emotional Music Poster</h2>
+          <div class="meta">状态：已生成一张人物音乐海报，并填入模板提示词</div>
+        </div>
+        <div class="meta">素材：tao-zhe-twenty-two-music-poster-04.png</div>
+      </div>
+
+      <div class="compare-grid">
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>原图</span>
+            <span>无输入图，纯生成</span>
+          </div>
+          <div class="missing-original">
+            当前条目是根据提示词直接生成的人物音乐海报，没有独立原图。
+          </div>
+        </section>
+
+        <section class="image-panel">
+          <div class="panel-label">
+            <span>生成图</span>
+            <span>陶喆 / 二十二 / 人物海报</span>
+          </div>
+          <div class="image-wrap">
+            <img src="./prompt-comparison-assets/tao-zhe-twenty-two-music-poster-04.png" alt="Tao Zhe Twenty Two emotional music poster generated result">
+          </div>
+        </section>
+      </div>
+
+      <div class="content">
+        <section>
+          <p class="section-title">整理后的可复制提示词</p>
+          <pre class="prompt-box">陶喆 aesthetic，《二十二》emotional atmosphere。生成一张竖版情绪音乐海报，主体是一位虚构的年轻女生，不要生成真实歌手本人。
+
+画面：湖边夏日人像，柔和自然光，微风吹动头发和白色开衫，人物穿休闲长裙，表情温柔、轻微微笑，皮肤质感真实自然，不过度磨皮。整体是胶片摄影、电影感、青春忧郁、独立音乐氛围、透明而细腻的情绪。
+
+排版：大号中文标题字体显示“二十二”，旁边或下方小字显示“陶喆”。使用中文手写日记字体、诗意中文文字排版、网易云音乐情绪海报氛围、小红书流行拼贴感。允许手写文字覆盖部分画面，但要保持干净、有层次、可读，不要遮挡人物五官。
+
+文字内容：不要引用真实歌词。只使用泛化的情绪手写短句，例如“夏天的风”“慢慢长大”“温柔一点”“把心事写下来”“二十二岁的心事”。文字应像真实手写笔记，蓝白色系为主，可点缀浅灰和淡粉。
+
+视觉元素：album-cover composition, Japanese magazine layout, artistic photo collage, doodle wings, cute doodle elements, scribbled diary notes overlay, dreamy feeling, high detail, authentic emotion, cinematic photography.
+
+Negative prompt: low quality, blurry, bad anatomy, bad hands, extra fingers, deformed face, ugly face, messy composition, garbled Chinese text, fake Chinese characters, bad typography, text artifacts, watermark, logo, oversaturated, anime, cartoon, 3d render, plastic skin, over retouched, messy doodles.</pre>
+        </section>
+
+        <section>
+          <p class="section-title">填入后的原始模板</p>
+          <pre class="prompt-box">陶喆 aesthetic,
+二十二 emotional atmosphere,
+Chinese handwritten lyrics,
+handwritten diary typography,
+NetEase Cloud Music style,
+poetic Chinese text layout,
+emotional music poster,
+youth melancholy,
+indie music vibe,
+scribbled lyrics overlay,
+blue and white color palette,
+film photography,
+soft natural light,
+lake side portrait,
+summer breeze,
+clean girl aesthetic,
+gentle smile,
+casual long skirt,
+white cardigan,
+transparent emotional atmosphere,
+handwriting covering the image,
+large Chinese title typography,
+album-cover composition,
+doodle wings,
+cute doodle elements,
+dreamy feeling,
+Japanese magazine layout,
+cinematic photography,
+high detail,
+natural skin texture,
+authentic emotion,
+xiaohongshu trendy style,
+artistic photo collage
+
+Negative prompt:
+low quality, blurry,
+bad anatomy,
+bad hands,
+extra fingers,
+deformed face,
+ugly face,
+messy composition,
+garbled Chinese text,
+fake Chinese characters,
+bad typography,
+text artifacts,
+watermark,
+logo,
+oversaturated,
+anime,
+cartoon,
+3d render,
+plastic skin,
+over retouched,
+messy doodles</pre>
+        </section>
+
+        <section>
+          <p class="section-title">风格要点</p>
+          <ul class="notes">
+            <li>陶喆 / 二十二 情绪氛围</li>
+            <li>虚构湖边人物海报</li>
+            <li>蓝白色系</li>
+            <li>网易云音乐式情绪排版</li>
+            <li>中文手写日记字体</li>
+            <li>不引用真实歌词</li>
+            <li>胶片摄影和青春忧郁感</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

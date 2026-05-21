@@ -1,0 +1,19 @@
+{
+  "size": {
+    "total": 90918,
+    "packages": [
+      {
+        "name": "TOTAL",
+        "size": 90918
+      },
+      {
+        "name": "main",
+        "size": 57488
+      },
+      {
+        "name": "/subpackages/result/",
+        "size": 33430
+      }
+    ]
+  }
+}
