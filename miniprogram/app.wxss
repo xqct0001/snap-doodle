@@ -1,0 +1,25 @@
+page {
+  --primary: #E94F37;
+  --primary-light: #F5C542;
+  --primary-dark: #B83624;
+  --bg: #FFF7EC;
+  --bg-card: #FFFFFF;
+  --text: #1C1A17;
+  --text-secondary: #62564D;
+  --text-hint: #9B8F84;
+  --border: #1C1A17;
+  --success: #52C41A;
+  --error: #FF4D4F;
+  --warning: #FAAD14;
+
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.container {
+  padding: 32rpx;
+  box-sizing: border-box;
+  min-height: 100vh;
+}

@@ -1,0 +1,289 @@
+<view class="page view-{{viewMode}}">
+  <view class="masthead">
+    <view class="brand-block">
+      <text class="brand-kicker">AI IMAGE MAGAZINE</text>
+      <text class="brand-name">SnapDoodle</text>
+    </view>
+    <view class="brand-stamp">
+      <text>ISSUE</text>
+      <text>CREATE</text>
+    </view>
+  </view>
+
+  <view class="source-board">
+    <view
+      class="source-tile image {{createMode === 'image' ? 'active' : ''}}"
+      data-mode="image"
+      bindtap="onSelectCreateMode"
+    >
+      <text class="source-code">IMG</text>
+      <text class="source-title">图生图</text>
+      <text class="source-desc">照片是主体，风格只负责改造画面</text>
+    </view>
+    <view
+      class="source-tile text {{createMode === 'text' ? 'active' : ''}}"
+      data-mode="text"
+      bindtap="onSelectCreateMode"
+    >
+      <text class="source-code">TXT</text>
+      <text class="source-title">文生图</text>
+      <text class="source-desc">直接写画面内容，不经过灵感卡</text>
+    </view>
+  </view>
+
+  <view wx:if="{{viewMode === 'home'}}" class="home-board">
+    <view class="section-head">
+      <view>
+        <text class="section-kicker">INSPIRATION BOARD</text>
+        <text class="section-title">选择一张灵感卡</text>
+      </view>
+      <text class="section-note">仅用于图生图照片改造</text>
+    </view>
+
+    <scroll-view class="category-scroll" scroll-x="true" show-scrollbar="{{false}}">
+      <view
+        wx:for="{{categories}}"
+        wx:key="categoryId"
+        class="category-tab {{selectedCategory === item.categoryId ? 'active' : ''}}"
+        data-id="{{item.categoryId}}"
+        bindtap="onSelectCategory"
+      >
+        <text class="category-tab-icon">{{item.icon}}</text>
+        <text class="category-tab-text">{{item.displayName}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="style-waterfall">
+      <view
+        wx:for="{{waterfallColumns}}"
+        wx:for-item="column"
+        wx:key="columnId"
+        class="style-column"
+      >
+        <view
+          wx:for="{{column.items}}"
+          wx:key="styleId"
+          class="style-card {{selectedStyle === item.styleId ? 'active' : ''}}"
+          data-id="{{item.styleId}}"
+          bindtap="onOpenStyleDetail"
+        >
+          <view class="style-tape">{{item.categoryName}}</view>
+          <image
+            wx:if="{{item.previewImage}}"
+            class="style-thumb-image"
+            style="{{item.previewHeightStyle}}"
+            src="{{item.previewImage}}"
+            mode="aspectFill"
+            data-id="{{item.styleId}}"
+            bindload="onStyleImageLoad"
+            binderror="onStyleImageError"
+          />
+          <view wx:else class="style-thumb-fallback" style="{{item.previewStyle}} {{item.previewHeightStyle}}">
+            <text class="style-thumb-badge">{{item.categoryIcon}}</text>
+          </view>
+
+          <view class="style-card-body">
+            <text class="style-name">{{item.displayName}}</text>
+            <text class="style-summary">{{item.promptSummary}}</text>
+            <text class="style-action">查看生成方案</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{viewMode === 'detail'}}" class="detail-board">
+    <button class="plain-back" hover-class="btn-hover" bindtap="onBackHome">返回灵感墙</button>
+    <view class="detail-hero">
+      <image
+        wx:if="{{selectedStyleMeta.previewImage}}"
+        src="{{selectedStyleMeta.previewImage}}"
+        mode="aspectFill"
+        class="detail-cover"
+      />
+      <view wx:else class="detail-cover fallback" style="{{selectedStyleMeta.previewStyle}}">
+        <text>{{selectedStyleMeta.categoryIcon}}</text>
+      </view>
+      <view class="detail-copy">
+        <text class="detail-kicker">{{selectedStyleMeta.categoryName}}</text>
+        <text class="detail-title">{{selectedStyleMeta.displayName}}</text>
+        <text class="detail-desc">{{selectedStyleMeta.promptSummary}}</text>
+      </view>
+    </view>
+
+    <view class="preset-card">
+      <view class="preset-head">
+        <view>
+          <text class="preset-kicker">GENERATION PRESET</text>
+          <text class="preset-title">生成预设</text>
+        </view>
+        <picker
+          mode="selector"
+          range="{{modelPickerRange}}"
+          bindchange="onModelChange"
+          disabled="{{modelLoading}}"
+        >
+          <view class="preset-model">
+            <text>{{modelLoading ? '模型加载中' : selectedModelLabel}}</text>
+            <text>更换</text>
+          </view>
+        </picker>
+      </view>
+      <view class="preset-grid">
+        <picker mode="selector" range="{{qualityPickerRange}}" value="{{selectedQualityIndex}}" bindchange="onQualityPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">质量</text>
+            <text class="preset-value">{{selectedQualityLabel}}</text>
+          </view>
+        </picker>
+        <picker mode="selector" range="{{aspectRatioPickerRange}}" value="{{selectedAspectRatioIndex}}" bindchange="onAspectRatioPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">比例</text>
+            <text class="preset-value">{{selectedAspectRatioLabel}}</text>
+          </view>
+        </picker>
+        <picker mode="selector" range="{{imageDetailPickerRange}}" value="{{selectedImageDetailIndex}}" bindchange="onImageDetailPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">细节</text>
+            <text class="preset-value">{{selectedImageDetailLabel}}</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="choice-grid">
+      <button class="choice-btn image" hover-class="btn-hover" bindtap="onUseStyleWithImage">
+        <text class="choice-code">PHOTO</text>
+        <text class="choice-title">用我的照片套这个风格</text>
+        <text class="choice-desc">可加照片约束、比例限制和补充说明</text>
+      </button>
+    </view>
+  </view>
+
+  <view wx:elif="{{viewMode === 'setup'}}" class="setup-board">
+    <button wx:if="{{createMode === 'image'}}" class="plain-back" hover-class="btn-hover" bindtap="onBackToDetail">返回灵感详情</button>
+    <view wx:else class="mode-note">
+      <text>文生图不使用灵感卡</text>
+      <text>只能用文字生成，最终画面完全以你写的内容为准。</text>
+    </view>
+
+    <view wx:if="{{createMode === 'text'}}" class="preset-card">
+      <view class="preset-head">
+        <view>
+          <text class="preset-kicker">GENERATION PRESET</text>
+          <text class="preset-title">生成预设</text>
+        </view>
+        <picker
+          mode="selector"
+          range="{{modelPickerRange}}"
+          bindchange="onModelChange"
+          disabled="{{modelLoading}}"
+        >
+          <view class="preset-model">
+            <text>{{modelLoading ? '模型加载中' : selectedModelLabel}}</text>
+            <text>更换</text>
+          </view>
+        </picker>
+      </view>
+      <view class="preset-grid">
+        <picker mode="selector" range="{{qualityPickerRange}}" value="{{selectedQualityIndex}}" bindchange="onQualityPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">质量</text>
+            <text class="preset-value">{{selectedQualityLabel}}</text>
+          </view>
+        </picker>
+        <picker mode="selector" range="{{aspectRatioPickerRange}}" value="{{selectedAspectRatioIndex}}" bindchange="onAspectRatioPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">比例</text>
+            <text class="preset-value">{{selectedAspectRatioLabel}}</text>
+          </view>
+        </picker>
+        <picker mode="selector" range="{{imageDetailPickerRange}}" value="{{selectedImageDetailIndex}}" bindchange="onImageDetailPickerChange">
+          <view class="preset-cell">
+            <text class="preset-label">细节</text>
+            <text class="preset-value">{{selectedImageDetailLabel}}</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view wx:if="{{createMode === 'image'}}" class="setup-summary">
+      <text class="setup-summary-label">已选灵感</text>
+      <text class="setup-summary-value">{{selectedStyleMeta.displayName}}</text>
+      <button class="summary-change-btn" hover-class="btn-hover" bindtap="onBackHome">更换</button>
+    </view>
+
+    <view wx:if="{{createMode === 'image'}}" class="setup-section">
+      <text class="field-label">参考照片</text>
+      <view class="image-upload {{imagePath ? 'has-image' : ''}}" bindtap="onChooseImage">
+        <image wx:if="{{imagePath}}" src="{{imagePath}}" mode="aspectFill" class="preview-img" />
+        <view wx:else class="upload-placeholder">
+          <text class="upload-icon">+</text>
+          <text class="upload-text">选择照片</text>
+          <text class="upload-sub">主体、构图和人物身份会优先保留</text>
+        </view>
+      </view>
+      <button wx:if="{{imagePath}}" class="clear-image-btn" hover-class="btn-hover" bindtap="onClearImage">移除照片</button>
+
+      <view class="field-header with-gap">
+        <text class="field-label">补充限制（可选）</text>
+        <button class="text-tool-btn {{imagePrompt ? 'active' : 'disabled'}}" hover-class="btn-hover" disabled="{{!imagePrompt}}" bindtap="onClearImagePrompt">清空</button>
+      </view>
+      <textarea
+        class="prompt-input compact"
+        value="{{imagePrompt}}"
+        maxlength="2000"
+        placeholder="例如：保留人物表情，背景换成杂志大片棚拍，不要添加文字"
+        auto-height="{{false}}"
+        data-mode="image"
+        bindinput="onPromptInput"
+      />
+    </view>
+
+    <view wx:else class="setup-section">
+      <view class="field-header">
+        <text class="field-label">画面内容</text>
+        <button class="text-tool-btn {{textPrompt ? 'active' : 'disabled'}}" hover-class="btn-hover" disabled="{{!textPrompt}}" bindtap="onClearTextPrompt">清空</button>
+      </view>
+      <textarea
+        class="prompt-input"
+        value="{{textPrompt}}"
+        maxlength="2000"
+        placeholder="例如：一个戴红色耳机的女孩坐在复古唱片店窗边，午后阳光，手写涂鸦贴纸围绕画面"
+        auto-height="{{false}}"
+        data-mode="text"
+        bindinput="onPromptInput"
+      />
+      <text class="input-hint">这里是文生图的唯一内容来源，不会再套用任何灵感卡或风格选项。</text>
+    </view>
+
+    <view wx:if="{{createMode === 'image'}}" class="setup-section settings-section">
+      <view class="compact-setting-row with-gap">
+        <text class="compact-setting-title">照片约束</text>
+        <view class="constraint-row">
+          <view
+            wx:for="{{imageControlOptions}}"
+            wx:key="id"
+            class="constraint-chip {{selectedImageControl === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectImageControl"
+          >
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{viewMode === 'setup'}}" class="bottom-bar">
+    <button
+      class="generate-btn"
+      hover-class="btn-hover"
+      disabled="{{(createMode === 'image' && !imagePath) || (createMode === 'text' && !textPrompt) || (createMode === 'image' && !selectedStyle) || !selectedModel || loading}}"
+      loading="{{loading}}"
+      bindtap="onGenerate"
+    >
+      {{loading ? '提交中' : '生成图片'}}
+    </button>
+  </view>
+</view>

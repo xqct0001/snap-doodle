@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapDoodle Admin</title>
+  <script>
+    (function () {
+      var currentVersion = '20260527-admin-ui-v15';
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('v') !== currentVersion) {
+        params.set('v', currentVersion);
+        window.location.replace(window.location.pathname + '?' + params.toString() + window.location.hash);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20260527-admin-ui-v15">
+</head>
+<body>
+  <a class="skip-link" href="#mainWorkspace">跳到主内容</a>
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <strong>SnapDoodle</strong>
+        <span>运营后台</span>
+      </div>
+      <h1>登录管理后台</h1>
+      <p>输入管理令牌后进入用户、灵感卡、支付和生成数据后台。</p>
+      <form id="loginForm" class="login-form">
+        <label>
+          <span>管理令牌</span>
+          <input id="loginTokenInput" type="password" autocomplete="current-password" placeholder="请输入 SNAPDOODLE_ADMIN_TOKEN" required>
+        </label>
+        <details class="login-advanced">
+          <summary>高级连接配置</summary>
+          <label>
+            <span>CloudBase 环境</span>
+            <input id="loginEnvIdInput" autocomplete="off">
+          </label>
+          <label>
+            <span>后台接口</span>
+            <input id="loginApiInput" autocomplete="off">
+          </label>
+        </details>
+        <button class="btn primary login-submit" type="submit">登录后台</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-name">SnapDoodle</div>
+        <div class="brand-rule"></div>
+        <div class="brand-tag">运营后台</div>
+      </div>
+
+      <section class="panel settings-panel">
+        <h2>连接</h2>
+        <label>
+          <span>CloudBase 环境</span>
+          <input id="envIdInput" autocomplete="off">
+        </label>
+        <label>
+          <span>管理令牌</span>
+          <input id="tokenInput" type="password" autocomplete="current-password">
+        </label>
+        <label>
+          <span>后台接口</span>
+          <input id="functionInput" autocomplete="off">
+        </label>
+        <button id="saveSettingsBtn" class="btn secondary" type="button">保存连接</button>
+      </section>
+
+      <nav class="nav-panel" aria-label="后台模块">
+        <button class="nav-item active" type="button" data-view="overview">总览</button>
+        <button class="nav-item" type="button" data-view="catalog">灵感卡</button>
+        <button class="nav-item" type="button" data-view="users">用户</button>
+        <button class="nav-item" type="button" data-view="credits">额度流水</button>
+        <button class="nav-item" type="button" data-view="jobs">生成记录</button>
+        <button class="nav-item" type="button" data-view="payments">支付/套餐</button>
+        <button class="nav-item" type="button" data-view="models">模型管理</button>
+        <button class="nav-item" type="button" data-view="analytics">AI 分析</button>
+        <button class="nav-item" type="button" data-view="audit">审计</button>
+      </nav>
+    </aside>
+
+    <main id="mainWorkspace" class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="kicker">运营工作台</div>
+          <h1 id="pageTitle">统一管理系统</h1>
+          <p id="pageSubtitle">灵感卡、用户、额度、生成记录、支付骨架和 AI 分析预留集中管理。</p>
+        </div>
+        <div class="top-actions">
+          <button id="refreshBtn" class="btn secondary" type="button">刷新当前模块</button>
+          <button id="logoutBtn" class="btn secondary" type="button">退出登录</button>
+          <button id="seedBtn" class="btn secondary only-catalog" type="button">导入代码版</button>
+          <button id="publishBtn" class="btn primary only-catalog" type="button">发布到小程序</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view active">
+        <div id="overviewKpis" class="kpi-grid"></div>
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>风格生成排行</h2>
+              <span class="paper-label">生成排行</span>
+            </div>
+            <div id="overviewTopStyles" class="rank-list empty-state">暂无数据</div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>生成状态</h2>
+              <span class="paper-label">任务状态</span>
+            </div>
+            <div id="overviewStatuses" class="chip-grid"></div>
+          </section>
+          <section class="panel wide">
+            <div class="panel-head">
+              <h2>支付与 AI 预留</h2>
+              <span class="paper-label">预留模块</span>
+            </div>
+            <div id="overviewReserved" class="note-grid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-catalog" class="view">
+        <div class="status-strip">
+          <div><span>草稿分类</span><strong id="draftCategoryCount">0</strong></div>
+          <div><span>草稿灵感卡</span><strong id="draftStyleCount">0</strong></div>
+          <div><span>已上架</span><strong id="activeStyleCount">0</strong></div>
+          <div><span>未上架</span><strong id="draftOnlyStyleCount">0</strong></div>
+          <div><span>已下架</span><strong id="archivedStyleCount">0</strong></div>
+          <div><span>当前发布</span><strong id="releaseVersion">未发布</strong></div>
+          <div><span>发布时间</span><strong id="releaseTime">-</strong></div>
+        </div>
+
+        <section class="catalog-grid">
+          <section class="panel catalog-list-panel">
+            <div class="panel-head">
+              <h2>分类</h2>
+              <button id="newCategoryBtn" class="btn secondary compact-btn" type="button">新增分类</button>
+            </div>
+            <div id="categoryList" class="list"></div>
+          </section>
+
+          <section class="panel catalog-list-panel">
+            <div class="panel-head">
+              <h2>灵感卡</h2>
+              <button id="newStyleBtn" class="btn secondary" type="button">新增灵感卡</button>
+            </div>
+            <div class="status-filter" aria-label="灵感卡状态筛选">
+              <button class="active" type="button" data-style-status-filter="all">全部</button>
+              <button type="button" data-style-status-filter="active">已上架</button>
+              <button type="button" data-style-status-filter="draft">未上架</button>
+              <button type="button" data-style-status-filter="archived">已下架</button>
+            </div>
+            <div id="styleList" class="style-list"></div>
+          </section>
+
+          <section class="panel editor-panel">
+            <div class="tabs">
+              <button id="categoryTab" class="tab active" type="button">分类</button>
+              <button id="styleTab" class="tab" type="button">灵感卡</button>
+            </div>
+
+            <form id="categoryForm" class="form">
+              <div class="form-grid">
+                <label><span>分类 ID</span><input name="categoryId" placeholder="例如 doodle" required></label>
+                <label><span>中文名</span><input name="nameZh" placeholder="涂鸦手写" required></label>
+                <label><span>英文名</span><input name="nameEn" placeholder="Doodle"></label>
+                <label><span>图标字母</span><input name="icon" maxlength="8" placeholder="DO"></label>
+                <label><span>排序</span><input name="sortOrder" type="number" step="1" value="100"></label>
+                <label><span>状态</span><select name="status"><option value="active">启用</option><option value="archived">下架</option></select></label>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary" type="submit">保存分类</button>
+                <button id="archiveCategoryBtn" class="btn danger" type="button">下架分类</button>
+              </div>
+            </form>
+
+            <div id="selectedStylePreview" class="selected-style-preview hidden"></div>
+
+            <form id="styleForm" class="form hidden">
+              <section class="ai-draft-box">
+                <div class="panel-head">
+                  <h2>AI 快速建卡</h2>
+                  <span class="paper-label">AI 草稿</span>
+                </div>
+                <div class="form-grid">
+                  <label><span>预览图</span><input id="styleDraftAiImageInput" type="file" accept="image/*"></label>
+                  <label><span>创作提示词</span><textarea id="styleDraftAiPrompt" rows="3" placeholder="例如：把这张图整理成适合头像的手绘水彩风格，保持人物身份，画面干净。"></textarea></label>
+                </div>
+                <div class="form-actions">
+                  <button id="generateStyleDraftBtn" class="btn secondary" type="button">AI 解析并填表</button>
+                  <span id="styleDraftAiResult" class="inline-status"></span>
+                </div>
+              </section>
+              <div class="form-grid">
+                <label><span>灵感卡 ID</span><input name="styleId" placeholder="例如 doodle-travel" required></label>
+                <label><span>所属分类</span><select name="categoryId" required></select></label>
+                <label><span>中文名</span><input name="nameZh" required></label>
+                <label><span>英文名</span><input name="nameEn"></label>
+                <label><span>优先级</span><input name="priority" type="number" step="1" value="0"></label>
+                <label><span>状态</span><select name="status"><option value="active">已上架</option><option value="draft">未上架</option><option value="archived">已下架</option></select></label>
+              </div>
+              <label><span>描述</span><textarea name="description" rows="2" placeholder="小程序详情页展示的卡片说明"></textarea></label>
+              <label><span>Prompt 摘要</span><textarea name="promptSummary" rows="2" placeholder="用户能看懂的生成方向摘要"></textarea></label>
+              <div class="form-grid">
+                <label><span>标签</span><textarea name="tags" rows="3" placeholder="一行一个，或用逗号分隔"></textarea></label>
+                <label><span>适合场景</span><textarea name="suitableFor" rows="3" placeholder="旅行照&#10;头像&#10;日常碎片"></textarea></label>
+              </div>
+              <div class="asset-row">
+                <label class="asset-field"><span>封面 fileID / URL</span><input name="coverImage" placeholder="cloud://..."></label>
+                <label class="upload-btn">上传封面<input id="coverUploadInput" type="file" accept="image/*"></label>
+              </div>
+              <div class="asset-row">
+                <label class="asset-field"><span>效果图 fileID / URL</span><textarea name="sampleImages" rows="3" placeholder="一行一个 fileID 或 URL"></textarea></label>
+                <label class="upload-btn">上传效果图<input id="sampleUploadInput" type="file" accept="image/*" multiple></label>
+              </div>
+              <div id="samplePreviewList" class="asset-preview-list"></div>
+              <div class="form-grid compact">
+                <label><span>推荐模型</span><input name="modelPrefer" placeholder="gpt-image-2"></label>
+                <label><span>图片尺寸</span><input name="size" placeholder="1080x1350 / auto"></label>
+                <label><span>质量</span><input name="quality" placeholder="high / medium / auto"></label>
+                <label><span>版本</span><input name="version" placeholder="1.0.0"></label>
+                <label class="check"><input name="allowText" type="checkbox"><span>允许生成文字</span></label>
+                <label class="check"><input name="preserveIdentity" type="checkbox" checked><span>保留人物身份</span></label>
+              </div>
+              <div class="form-grid compact">
+                <label><span>主题色 start</span><input name="themeStart" placeholder="#FFF1D6"></label>
+                <label><span>主题色 end</span><input name="themeEnd" placeholder="#FFF9EF"></label>
+                <label><span>强调色</span><input name="themeAccent" placeholder="#E94F37"></label>
+                <label><span>文字色</span><input name="themeInk" placeholder="#1C1A17"></label>
+              </div>
+              <label><span>System Prompt</span><textarea name="promptSystem" rows="3" placeholder="You are an expert photo editor..."></textarea></label>
+              <label><span>User Prompt</span><textarea name="promptUser" rows="8" required placeholder="最终生图的风格规则，不能为空"></textarea></label>
+              <label><span>Negative Hints</span><textarea name="negativeHints" rows="3" placeholder="watermark&#10;signature&#10;fake text"></textarea></label>
+              <div class="form-actions sticky-actions">
+                <button class="btn primary" type="submit">保存灵感卡</button>
+                <button id="archiveStyleBtn" class="btn danger" type="button">下架灵感卡</button>
+                <button id="deleteStyleBtn" class="btn danger" type="button">删除灵感卡</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </section>
+
+      <section id="view-users" class="view">
+        <section class="panel toolbar-panel">
+          <label><span>搜索用户</span><input id="userKeywordInput" placeholder="userKey / openId / unionId 精确查询"></label>
+          <button id="searchUsersBtn" class="btn primary" type="button">查询</button>
+        </section>
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head"><h2>用户列表</h2><span id="usersTotal" class="paper-label">0</span></div>
+            <div id="usersTable" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>用户详情</h2><span class="paper-label">额度操作</span></div>
+            <div id="userDetail" class="detail-box empty-state">选择一个用户查看详情</div>
+            <form id="creditAdjustForm" class="form inline-form">
+              <label><span>userKey</span><input name="userKey" readonly></label>
+              <label><span>额度调整</span><input name="amount" type="number" step="1" placeholder="例如 10 或 -3"></label>
+              <label><span>原因</span><input name="reason" placeholder="运营补偿 / 测试扣减"></label>
+              <button class="btn primary" type="submit">写入额度流水</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-credits" class="view">
+        <section class="panel toolbar-panel">
+          <label><span>用户过滤</span><input id="creditUserKeyInput" placeholder="userKey，可留空"></label>
+          <button id="loadCreditsBtn" class="btn primary" type="button">刷新流水</button>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>额度流水</h2><span id="creditsTotal" class="paper-label">0</span></div>
+          <div id="creditsTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="view-jobs" class="view">
+        <section class="panel toolbar-panel multi">
+          <label><span>用户</span><input id="jobUserKeyInput" placeholder="userKey"></label>
+          <label><span>状态</span><input id="jobStatusInput" placeholder="SUCCESS / FAILED / PENDING"></label>
+          <label><span>风格</span><input id="jobStyleIdInput" placeholder="styleId"></label>
+          <button id="loadJobsBtn" class="btn primary" type="button">刷新记录</button>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>生成记录</h2><span id="jobsTotal" class="paper-label">0</span></div>
+          <div id="jobsTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="view-payments" class="view">
+        <div class="payment-grid">
+          <section class="panel">
+            <div class="panel-head"><h2>支付骨架状态</h2><span class="paper-label">微信支付</span></div>
+            <div id="paymentStatus" class="detail-box"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>套餐编辑</h2><span class="paper-label">套餐</span></div>
+            <form id="planForm" class="form">
+              <div class="form-grid">
+                <label><span>套餐 ID</span><input name="planId" placeholder="starter-50" required></label>
+                <label><span>标题</span><input name="title" placeholder="50 点额度" required></label>
+                <label><span>价格（分）</span><input name="priceFen" type="number" step="1" value="990"></label>
+                <label><span>基础额度</span><input name="credits" type="number" step="1" value="50"></label>
+                <label><span>赠送额度</span><input name="bonusCredits" type="number" step="1" value="0"></label>
+                <label><span>排序</span><input name="sortOrder" type="number" step="1" value="100"></label>
+                <label><span>角标</span><input name="badge" placeholder="新手"></label>
+                <label><span>状态</span><select name="status"><option value="active">启用</option><option value="archived">下架</option></select></label>
+              </div>
+              <label><span>描述</span><textarea name="description" rows="2" placeholder="购买页展示文案，真实购买开关后续接入"></textarea></label>
+              <label class="check"><input name="allowPurchase" type="checkbox"><span>允许真实购买入口展示（当前建议关闭）</span></label>
+              <button class="btn primary" type="submit">保存套餐</button>
+            </form>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h2>套餐列表</h2><button id="loadPlansBtn" class="btn secondary" type="button">刷新套餐</button></div>
+          <div id="plansTable" class="table-wrap"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>订单草稿</h2><span class="paper-label">草稿</span></div>
+          <form id="orderDraftForm" class="toolbar-panel inline-form">
+            <label><span>userKey</span><input name="userKey" placeholder="用户 userKey"></label>
+            <label><span>planId</span><input name="planId" placeholder="starter-50"></label>
+            <label><span>备注</span><input name="remark" placeholder="内部测试"></label>
+            <button class="btn primary" type="submit">创建草稿订单</button>
+          </form>
+          <div id="ordersTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="view-models" class="view">
+        <section class="panel model-runtime-panel">
+          <div class="panel-head">
+            <h2>模型运行总览</h2>
+            <span class="paper-label">运行中</span>
+          </div>
+          <div id="modelRuntimeBox" class="model-runtime-box"></div>
+        </section>
+
+        <div class="model-workbench">
+          <section class="panel model-list-panel">
+            <div class="panel-head">
+              <h2>供应商</h2>
+              <button id="newModelProviderBtn" class="btn secondary" type="button">新增供应商</button>
+            </div>
+            <p class="form-hint">供应商只负责接口根地址、密钥和模型清单；不在这里写死生图请求参数。</p>
+            <div id="modelProvidersTable" class="table-wrap"></div>
+          </section>
+
+          <section class="panel model-provider-panel">
+            <div class="panel-head">
+              <h2>供应商连接</h2>
+              <span class="paper-label">连接</span>
+            </div>
+            <form id="modelProviderForm" class="form">
+              <div class="form-grid">
+                <label><span>供应商 ID</span><input name="providerId" placeholder="例如 9router-main" required></label>
+                <label><span>名称</span><input name="name" placeholder="9Router 主通道" required></label>
+                <label><span>接口根地址</span><input name="baseUrl" placeholder="https://api.example.com/v1" required></label>
+                <label><span>API Key</span><input name="apiKey" type="password" autocomplete="new-password" placeholder="留空保留已保存 Key"></label>
+                <label><span>默认图片模型</span><input name="defaultImageModel" placeholder="cx/gpt-5.5-image" required></label>
+                <label><span>AI 建卡模型</span><input name="analysisModel" list="providerModelOptions" placeholder="cx/gpt-5.5"></label>
+                <label><span>排序</span><input name="sortOrder" type="number" step="1" value="100"></label>
+                <label><span>状态</span><select name="status"><option value="active">启用</option><option value="archived">下架</option></select></label>
+              </div>
+              <datalist id="providerModelOptions"></datalist>
+              <label><span>可选图片模型</span><textarea name="models" rows="5" placeholder="一行一个模型 ID，例如&#10;cx/gpt-5.5-image&#10;cx/gpt-5.4-image"></textarea></label>
+              <label><span>全部模型缓存</span><textarea name="allModels" rows="5" placeholder="点击拉取模型后自动填充 /v1/models 返回的模型"></textarea></label>
+              <label><span>备注</span><textarea name="notes" rows="2" placeholder="供应商用途、套餐、调用注意事项"></textarea></label>
+              <div class="form-actions sticky-actions">
+                <button class="btn primary" type="submit">保存供应商</button>
+                <button id="discoverModelProviderModelsBtn" class="btn secondary" type="button">拉取模型</button>
+                <button id="testModelProviderBtn" class="btn secondary" type="button">测试连接</button>
+                <button id="activateModelProviderBtn" class="btn secondary" type="button">设为当前</button>
+              </div>
+              <div id="modelDiscoveryBox" class="inline-status"></div>
+              <p class="form-hint">API Key 只保存在云函数数据库中，不会写入小程序代码包，也不会下发给用户端。</p>
+            </form>
+          </section>
+
+          <section class="panel model-template-panel">
+            <div class="panel-head">
+              <h2>接口模板</h2>
+              <span class="paper-label">适配</span>
+            </div>
+            <form id="generationProfileForm" class="form profile-form">
+              <div class="form-grid">
+                <label><span>模板 ID</span><input name="profileId" placeholder="openai-images-json" required></label>
+                <label><span>模板名称</span><input name="name" placeholder="OpenAI / 9Router 图片接口" required></label>
+                <label><span>接口协议</span><select name="protocol"><option value="openai-images-json">OpenAI / 9Router 图片 JSON（已接入）</option><option value="dashscope-wanx-image">通义万相图片接口（待接入）</option><option value="custom-http-json">自定义 HTTP JSON（待接入）</option></select></label>
+                <label><span>接口路径</span><input name="endpointPath" placeholder="/images/generations" required></label>
+                <label><span>传图方式</span><select name="imageInputMode"><option value="dataUrlField">Data URL 字段</option><option value="none">不传图片字段</option><option value="unsupported">仅支持文字生图</option></select></label>
+                <label><span>图片字段</span><input name="imageField" placeholder="image"></label>
+                <label><span>结果解析</span><select name="responseParser"><option value="autoImage">自动识别图片</option><option value="dataB64Json">data[0].b64_json</option><option value="dataUrl">data[0].url</option><option value="responsesImageCall">Responses 图片结果</option></select></label>
+                <label><span>状态</span><select name="status"><option value="active">启用</option><option value="archived">下架</option></select></label>
+                <label><span>尺寸参数</span><input name="size" placeholder="auto"></label>
+                <label><span>质量参数</span><input name="quality" placeholder="auto"></label>
+                <label><span>背景参数</span><input name="background" placeholder="auto"></label>
+                <label><span>参考图细节</span><input name="imageDetail" placeholder="high"></label>
+                <label><span>输出格式</span><input name="outputFormat" placeholder="png"></label>
+                <label><span>返回格式</span><input name="responseFormat" placeholder="b64_json"></label>
+                <label><span>排序</span><input name="sortOrder" type="number" step="1" value="100"></label>
+                <label class="checkbox-line"><span>支持模式</span><em><input name="supportImage" type="checkbox" checked> 图生图</em><em><input name="supportText" type="checkbox" checked> 文生图</em></label>
+              </div>
+              <div id="generationProtocolHint" class="adapter-hint"></div>
+              <label><span>备注</span><textarea name="notes" rows="2" placeholder="运行限制、供应商差异、上线说明"></textarea></label>
+              <div class="form-actions sticky-actions">
+                <button class="btn primary" type="submit">保存模板</button>
+                <button id="newGenerationProfileBtn" class="btn secondary" type="button">新建模板</button>
+                <button id="activateGenerationProfileBtn" class="btn secondary" type="button">设为当前</button>
+              </div>
+              <p class="form-hint">接口模板属于云函数适配层：前台仍只传统一的生成意图，模板负责把它映射成某类 API 的请求体和响应解析；未接入适配器的模板不能设为当前。</p>
+            </form>
+            <div id="generationProfilesTable" class="table-wrap profile-table"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-analytics" class="view">
+        <section class="panel toolbar-panel">
+          <label><span>统计窗口</span><input id="analyticsPeriodInput" type="number" min="1" max="180" value="30"></label>
+          <button id="loadAnalyticsBtn" class="btn primary" type="button">刷新统计</button>
+          <button id="runAiAnalysisBtn" class="btn secondary" type="button">生成 AI 分析占位报告</button>
+        </section>
+        <div id="analyticsSummary" class="kpi-grid"></div>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-head"><h2>热门风格</h2><span class="paper-label">风格</span></div><div id="analyticsStyles" class="table-wrap"></div></section>
+          <section class="panel"><div class="panel-head"><h2>模型使用</h2><span class="paper-label">模型</span></div><div id="analyticsModels" class="table-wrap"></div></section>
+          <section class="panel wide"><div class="panel-head"><h2>AI 接口契约</h2><span class="paper-label">契约</span></div><div id="analyticsContract" class="detail-box"></div></section>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view">
+        <section class="panel">
+          <div class="panel-head"><h2>后台审计日志</h2><button id="loadAuditBtn" class="btn secondary" type="button">刷新审计</button></div>
+          <div id="auditTable" class="table-wrap"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    (function () {
+      var isLocalFile = window.location.protocol === 'file:';
+      var script = document.createElement('script');
+      script.src = './app.js?v=20260527-admin-ui-v15';
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

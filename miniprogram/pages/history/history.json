@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "历史作品",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 100
+}

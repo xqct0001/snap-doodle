@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapDoodle 灵感方案技术词展示</title>
+  <style>
+    :root {
+      --paper: #fff7ec;
+      --ink: #1c1a17;
+      --muted: #65584d;
+      --line: #1c1a17;
+      --red: #e94f37;
+      --yellow: #f5c542;
+      --green: #4d8f7c;
+      --blue: #2f6fb2;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(28, 26, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(28, 26, 23, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mix-blend-mode: multiply;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 64px;
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 28px;
+      align-items: end;
+      padding-bottom: 24px;
+      border-bottom: 4px solid var(--line);
+    }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 10px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(44px, 7vw, 92px);
+      line-height: 0.92;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      margin: 18px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.72;
+    }
+
+    .stamp {
+      border: 4px solid var(--line);
+      background: var(--yellow);
+      padding: 18px;
+      transform: rotate(2deg);
+      box-shadow: 10px 10px 0 var(--red);
+    }
+
+    .stamp strong {
+      display: block;
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .stamp span {
+      display: block;
+      margin-top: 8px;
+      color: #3f352e;
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 800;
+    }
+
+    .category-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 18px;
+    }
+
+    .category-nav a {
+      color: var(--ink);
+      text-decoration: none;
+      border: 2px solid var(--line);
+      background: var(--white);
+      padding: 9px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 4px 4px 0 rgba(28, 26, 23, 0.14);
+    }
+
+    .category-nav a:nth-child(2n) {
+      background: #e6f4ee;
+    }
+
+    .category-nav a:nth-child(3n) {
+      background: #fff0c4;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 26px 0 42px;
+    }
+
+    .legend-item {
+      border: 3px solid var(--line);
+      background: var(--white);
+      padding: 16px;
+    }
+
+    .legend-label {
+      display: block;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .legend-text {
+      display: block;
+      margin-top: 6px;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 900;
+    }
+
+    .category {
+      margin-top: 46px;
+    }
+
+    .category-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 18px;
+      border-bottom: 3px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .category-code {
+      display: inline-grid;
+      place-items: center;
+      width: 56px;
+      height: 42px;
+      border: 3px solid var(--line);
+      background: var(--red);
+      color: var(--white);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .category-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 620px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .plan-card {
+      display: flex;
+      flex-direction: column;
+      border: 3px solid var(--line);
+      background: var(--white);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .plan-card:nth-child(3n + 1) {
+      box-shadow: 8px 8px 0 var(--yellow);
+    }
+
+    .plan-card:nth-child(3n + 2) {
+      box-shadow: 8px 8px 0 #a7d9c9;
+    }
+
+    .plan-card:nth-child(3n) {
+      box-shadow: 8px 8px 0 #f0a390;
+    }
+
+    .cover {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #efe5d8;
+      border-bottom: 3px solid var(--line);
+      overflow: hidden;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .cover-badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      padding: 5px 9px;
+      background: var(--yellow);
+      border: 2px solid var(--line);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .style-id {
+      flex-shrink: 0;
+      color: var(--red);
+      font-size: 11px;
+      line-height: 1.3;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .summary {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .term-title {
+      margin: 16px 0 8px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--red);
+    }
+
+    .terms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .terms li {
+      border: 2px solid var(--line);
+      background: #fff7ec;
+      padding: 5px 8px;
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .fit {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    .prompt-details {
+      margin-top: 14px;
+      border: 2px solid var(--line);
+      background: #fff7ec;
+    }
+
+    .prompt-details summary {
+      cursor: pointer;
+      padding: 9px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 900;
+      list-style-position: inside;
+    }
+
+    .prompt-details pre {
+      margin: 0;
+      padding: 0 10px 12px;
+      color: #3f352e;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: 12px;
+      line-height: 1.58;
+    }
+
+    .fit span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .fit strong {
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .footer {
+      margin-top: 54px;
+      border-top: 4px solid var(--line);
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 920px) {
+      .masthead {
+        grid-template-columns: 1fr;
+      }
+
+      .stamp {
+        width: min(320px, 100%);
+      }
+
+      .legend,
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 26px, 1180px);
+        padding-top: 22px;
+      }
+
+      .legend,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .category-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <span class="kicker">SNAPDOODLE STYLE MANUAL</span>
+        <h1>灵感方案技术词展示</h1>
+        <p class="intro">这页整理当前小程序正在展示的灵感卡：每个方案对应一张效果图、一组视觉技术词和适合素材。用于对齐分类、运营选题、提示词沟通和视觉审核。</p>
+      </div>
+      <aside class="stamp">
+        <strong>15</strong>
+        <span>启用方案<br>5 个前台分组<br>图片来自本地 style-covers</span>
+      </aside>
+    </header>
+
+    <nav class="category-nav" aria-label="风格分组">
+      <a href="#doodle">DO 涂鸦手写</a>
+      <a href="#toy">TY 潮玩贴纸</a>
+      <a href="#portrait">AN 动漫漫画</a>
+      <a href="#creative">CR 创意玩法</a>
+      <a href="#film">FM 胶片复古</a>
+    </nav>
+
+    <section class="legend" aria-label="字段说明">
+      <div class="legend-item">
+        <span class="legend-label">效果图</span>
+        <span class="legend-text">对应小程序灵感卡封面，用来快速判断最终气质。</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-label">技术词</span>
+        <span class="legend-text">从 prompt 和元数据抽出的视觉控制词，便于沟通。</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-label">适合素材</span>
+        <span class="legend-text">提示运营和用户应该拿什么类型的照片来套方案。</span>
+      </div>
+    </section>
+
+    <section class="category" id="doodle">
+      <div class="category-head">
+        <div>
+          <span class="category-code">DO</span>
+          <h2>涂鸦手写</h2>
+          <p class="category-note">围绕手账、手写、箭头、贴纸描边和轻量装饰，适合日常照片和旅行碎片。</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/doodle-travel.jpg" alt="旅行日记涂鸦效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>旅行日记涂鸦</h3>
+              <span class="style-id">doodle-travel</span>
+            </div>
+            <p class="summary">手账涂鸦、路线箭头、贴纸描边。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>手账涂鸦</li><li>路线箭头</li><li>白色描边</li><li>胶带角</li><li>虚线线路</li><li>旅行贴纸</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Turn the uploaded photo into a scrapbook-style travel doodle edit while keeping the original photo recognizable. Preserve the main subject, scene logic, natural colors, and useful negative space. Add a restrained layer of hand-drawn decorations around the subject: white outline strokes, small arrows, dashed routes, location-pin marks, tape corners, sparkles, flowers, and sticker-like accents. Make the doodles feel hand-made and imperfect, like a real diary page, but keep the result clean and shareable. Do not cover faces or important details.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>旅行照、咖啡厅、风景、日常碎片、探店。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/doodle-poetic.jpg" alt="手写文案涂鸦效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>手写文案涂鸦</h3>
+              <span class="style-id">doodle-poetic</span>
+            </div>
+            <p class="summary">短句手写、留白文案、日记氛围。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>中文手写短句</li><li>留白文案</li><li>日记氛围</li><li>云朵线条</li><li>爱心闪光</li><li>开放区域排版</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Create a handwritten caption doodle edit based on the uploaded photo. Keep the original subject and scene recognizable. Add 1 to 3 short, real Chinese handwritten notes inspired by the image, using simple phrases with a warm diary mood. Place text only in open areas. Add white doodle arrows, cloud outlines, sparkles, hearts, dashed lines, and note-style decorations. The final image should feel tactile, personal, soft, and clean, with the main subject unobstructed.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>旅行照、风景、日常碎片、咖啡厅。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/doodle-playful.jpg" alt="互动手绘标注效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>互动手绘标注</h3>
+              <span class="style-id">doodle-playful</span>
+            </div>
+            <p class="summary">互动箭头、手绘标注、照片整活感。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>互动箭头</li><li>手绘标注</li><li>圈注符号</li><li>白色轮廓</li><li>趣味提示</li><li>人物宠物整活</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Preserve the original subject, composition, and lighting. Add playful hand-drawn doodles that react to the subject's pose, motion, or objects in the scene: outline gestures, motion lines, comic marks, small arrows, hand-drawn labels, and witty marks that feel attached to the real photo. Use sketchy organic lines, intentionally imperfect but controlled. Add at most two short humorous handwritten notes in open space. Keep faces, hands, and important objects clear.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>人物、宠物、日常、搞怪照片。</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="category" id="toy">
+      <div class="category-head">
+        <div>
+          <span class="category-code">TY</span>
+          <h2>潮玩贴纸</h2>
+          <p class="category-note">把人物或主体做成潮玩、贴纸包、3D 分身等 IP 化表达，强调可爱、收藏感和社交传播。</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/chibi-toy.jpg" alt="3D收藏手办效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>3D收藏手办</h3>
+              <span class="style-id">chibi-toy</span>
+            </div>
+            <p class="summary">3D收藏手办、透明展示盒、潮玩质感。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>Chibi比例</li><li>透明展示盒</li><li>潮玩质感</li><li>3D灯光</li><li>包装台卡</li><li>收藏盒构图</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Turn the main subject into a polished 3D collectible figure while keeping key features recognizable: hairstyle, face shape, outfit colors, accessories, and overall personality. Use a cute chibi proportion, oversized expressive eyes, glossy vinyl material, soft studio lighting, and a premium toy-photography look. Place the figure in a clean fictional display box with a transparent window, generic graphic shapes, and simple non-branded labels. Make the box, plastic window, figure base, and shadows feel physically believable.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>人物、头像、穿搭、社交封面。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/sticker-pack.jpg" alt="表情贴纸包效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>表情贴纸包</h3>
+              <span class="style-id">sticker-pack</span>
+            </div>
+            <p class="summary">多表情贴纸包、粗白描边、聊天感。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>多表情网格</li><li>粗白描边</li><li>软阴影</li><li>贴纸分离</li><li>透明风背景</li><li>聊天头像感</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Design a cute social sticker pack featuring the subject from the uploaded photo. Create multiple separate sticker poses and expressions in a clean grid: happy, surprised, sleepy, excited, annoyed, and crying. Each sticker should preserve the subject's recognizable hairstyle, face features, outfit colors, and personality. Use strong white outlines, soft shadows, rounded sticker edges, and a light transparent-style background. Keep the layout tidy and each sticker clearly separated.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>社交、表情包、聊天头像、朋友合照。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/mini-me.jpg" alt="Mini-Me手指小人效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>Mini-Me手指小人</h3>
+              <span class="style-id">mini-me</span>
+            </div>
+            <p class="summary">手指小人、3D分身、个人IP照片。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>3D卡通分身</li><li>手指互动</li><li>浅景深</li><li>工作室灯光</li><li>可信手部结构</li><li>个人IP</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Create a photorealistic portrait where the subject holds a tiny 3D cartoon mini-version of themselves between their fingers. Preserve the real subject's identity, face, hairstyle, and expression. The miniature character should echo the subject's hairstyle, outfit colors, and key features, with an oversized head, expressive eyes, and a friendly pose. Use cinematic studio lighting, shallow depth of field, a clean neutral background, and a whimsical heartwarming mood. Make the hand interaction believable and anatomically correct.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>个人IP、头像、创意照、社交媒体。</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="category" id="portrait">
+      <div class="category-head">
+        <div>
+          <span class="category-code">AN</span>
+          <h2>动漫漫画</h2>
+          <p class="category-note">偏线稿、分镜、动漫头像和二次元表达，重点是保留人物识别度和叙事感。</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/manga-panel.jpg" alt="漫画分镜叙事效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>漫画分镜叙事</h3>
+              <span class="style-id">manga-panel</span>
+            </div>
+            <p class="summary">漫画分镜叙事、网点、速度线。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>漫画分镜</li><li>网点</li><li>速度线</li><li>日漫叙事</li><li>动作连续性</li><li>对白留位</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Transform the uploaded photo into a clean manga/comic panel layout. Build 3 to 5 panels that tell a simple visual moment inspired by the image content. Keep the main subject recognizable across panels. Use crisp black-and-white linework, screentone textures, expressive close-ups, dramatic crops, speed lines only where useful, and strong panel rhythm. Speech bubbles may contain very short decorative sound effects, but avoid long readable paragraphs.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>故事、日常、创意照片、二次元方向。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/anime.jpg" alt="清爽动漫头像效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>清爽动漫头像</h3>
+              <span class="style-id">anime</span>
+            </div>
+            <p class="summary">清爽动漫头像、干净线稿、社交头像。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>干净线稿</li><li>柔和阴影</li><li>社交头像</li><li>二次元渲染</li><li>发型保留</li><li>五官识别度</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Convert the uploaded image into a clean anime-style portrait while preserving the person's recognizable facial structure, hairstyle, expression, and outfit colors. Use crisp linework, soft cel shading, expressive eyes with natural highlights, dynamic hair details, and a simple atmospheric background that matches the original photo mood. Keep it polished for a social avatar, not overcomplicated, and do not imitate any specific copyrighted character or studio.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>头像、社交资料图、人物照。</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="category" id="creative">
+      <div class="category-head">
+        <div>
+          <span class="category-code">CR</span>
+          <h2>创意玩法</h2>
+          <p class="category-note">收纳强创意、梗图、CG 场景和反精致表达，不再强行归到单一媒介。</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/aaa-game-landscape.jpg" alt="3A游戏概念场景效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>3A游戏概念场景</h3>
+              <span class="style-id">aaa-game-landscape</span>
+            </div>
+            <p class="summary">3A 游戏 CG 景观、虚幻引擎质感、明亮 HDR。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>3A CG</li><li>虚幻引擎质感</li><li>明亮HDR</li><li>宽阔景观</li><li>电影光照</li><li>史诗环境</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Transform the uploaded landscape photo into a premium 3A game concept environment render. Preserve the main terrain structure, viewpoint, landscape logic, spatial relationship, and important scene elements, but re-render the whole image as a high-end game environment.
+
+Use cinematic lighting with rich realistic details. The overall image should be bright, clean, slightly high exposure, with natural saturation and clear colors. The sky should be pure and transparent blue, with soft dimensional layered clouds.
+
+Add clear directional sunlight, strong light-shadow contrast, and long shadows. Make visible volumetric light beams to increase depth. Use strong aerial perspective in the distance so mountains, city, rivers, vegetation, roads, and foreground rocks have distinct layers.
+
+Ground, rocks, buildings, roofs, roads, and water surfaces should have subtle reflections and highlight points to enhance material quality, but the scene should not look overly wet. Use HDR imaging: luminous highlights without clipping, clean dark areas without gray haze.
+
+Overall look: clean, refreshing, slightly glowing, sharp, realistic, premium game concept quality. Do not make it cartoon, anime, painterly, low-resolution, muddy, gray, hazy, over-sharpened, or logically inconsistent with the original landscape.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>风景、城市远景、山水、旅行照、游戏场景。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/ms-paint.jpg" alt="灵魂画手热梗效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>灵魂画手热梗</h3>
+              <span class="style-id">ms-paint</span>
+            </div>
+            <p class="summary">鼠标涂鸦、低手感热梗、白底表情包。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>鼠标涂鸦</li><li>低手感</li><li>白底表情包</li><li>故意粗糙</li><li>热梗感</li><li>极简线条</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Redraw this photo as a deliberately clumsy, low-skill mouse doodle, like someone recreated it in MS Paint in 30 seconds. Preserve the core subject and recognizable silhouette, but use awkward uneven lines, flat colors, crooked shapes, weird proportions, and a plain white background. The result should be hilariously bad on purpose, meme-ready, and clearly hand-drawn rather than polished AI art.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>恶搞、表情包、朋友圈整活。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/anti-ai.jpg" alt="反精致闪光片效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>反精致闪光片</h3>
+              <span class="style-id">anti-ai</span>
+            </div>
+            <p class="summary">粗粝闪光、随手拍、反精致情绪片。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>粗粝闪光</li><li>随手拍</li><li>反精修</li><li>真实情绪</li><li>硬闪光</li><li>朋友圈质感</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Deliberately degrade this photo to feel authentically imperfect. Add: heavy grain, slight motion blur, off-center framing, harsh on-camera flash, red-eye effect, light leaks at corners. Looks like a disposable camera shot from 1998 found in a shoebox. Anti-perfection, raw, human, emotional. No AI polish.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>朋友圈、情绪表达、日常、真实感照片。</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="category" id="film">
+      <div class="category-head">
+        <div>
+          <span class="category-code">FM</span>
+          <h2>胶片复古</h2>
+          <p class="category-note">围绕胶片、拍立得、VHS 和复古拼贴，强调媒介痕迹、颗粒、色偏和纪念感。</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/film-90s.jpg" alt="90年代闪光灯效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>90年代闪光灯</h3>
+              <span class="style-id">film-90s</span>
+            </div>
+            <p class="summary">强闪光、胶片颗粒、90 年代时间感。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>强闪光</li><li>胶片颗粒</li><li>高对比</li><li>年代感</li><li>街头人像</li><li>过曝边缘</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Transform this photo into an ultra-realistic 90s flash photography image. Harsh on-camera flash, blown-out highlights, deep shadows. Warm faded tones, Kodak Gold 200 color grading. Heavy 35mm film grain, lifted blacks, light leaks, overexposed highlights at edges. Slight color bleeding. Date stamp overlay: '98 05 12 in orange-red camcorder font.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>人像、街头、派对、情绪片。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/polaroid.jpg" alt="拍立得风效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>拍立得风</h3>
+              <span class="style-id">polaroid</span>
+            </div>
+            <p class="summary">拍立得边框、怀旧泛黄胶片感。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>拍立得边框</li><li>泛黄色温</li><li>即时成像</li><li>怀旧纸基</li><li>留白下边框</li><li>日常纪念</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Age this photo like a forgotten 1990s Polaroid. Heavy grain, slight blur, yellow light leaks at corners. Slightly desaturated colors, soft-focus edges. White Polaroid frame border with handwritten caption area at bottom. Warm nostalgic feeling, imperfect and human.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>日常、旅行、情侣、聚会。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/vhs.jpg" alt="VHS录像带风效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>VHS录像带风</h3>
+              <span class="style-id">vhs</span>
+            </div>
+            <p class="summary">录像带扫描线、低保真复古影像。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>扫描线</li><li>低保真</li><li>时间戳</li><li>Y2K</li><li>模拟色偏</li><li>录像噪声</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Transform this photo into a VHS camcorder still frame. Horizontal scan lines across the image. Color ghosting on edges, slightly desaturated greens in shadows. Timestamp overlay 'REC 11:42 PM' in retro camcorder font. Low-resolution softness, lo-fi aesthetic. 4:3 aspect ratio.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>街头、派对、情绪片、穿搭。</span></div>
+          </div>
+        </article>
+
+        <article class="plan-card">
+          <div class="cover">
+            <img src="miniprogram/assets/style-covers/scrapbook.jpg" alt="复古拼贴画效果图">
+            <span class="cover-badge">效果图</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h3>复古拼贴画</h3>
+              <span class="style-id">scrapbook</span>
+            </div>
+            <p class="summary">撕纸拼贴、胶带花材、复古手账。</p>
+            <div class="term-title">技术词</div>
+            <ul class="terms">
+              <li>撕纸拼贴</li><li>胶带花材</li><li>复古手账</li><li>纸张纹理</li><li>多层排版</li><li>纪念册感</li>
+            </ul>
+            <details class="prompt-details">
+              <summary>完整风格提示词</summary>
+              <pre>Ultra-realistic vintage scrapbook collage using the uploaded photo. Composition: multiple overlapping photo panels with torn paper edges, masking tape strips, film strip borders. Overlay with vintage floral stickers, handwritten date stamp 'May 1996', dried flower elements, amber and warm orange tones. Film grain, lifted blacks, slight color bleeding at panel edges. Kodak Gold color grading.</pre>
+            </details>
+            <div class="fit"><span><strong>适合：</strong>纪念日、旅行回顾、手账素材、礼物。</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>数据口径：</strong>本页按当前小程序前台启用方案整理，未混入归档和隐藏分组。封面图片来自 <code>miniprogram/assets/style-covers</code>，技术词来自 prompt manifest、方案摘要、tags 和 suitableFor 的人工整理；完整风格提示词来自各方案的 <code>promptTemplate.user</code>。
+    </footer>
+  </main>
+</body>
+</html>

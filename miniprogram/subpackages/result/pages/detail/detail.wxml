@@ -1,0 +1,141 @@
+<view class="page">
+  <view class="meta-bar">
+    <text class="meta-style">{{displayStyleName}}</text>
+    <view class="status-badge {{statusClass}}">
+      <text>{{assetsExpired && isSuccess ? '已过期' : statusText}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{resolving}}" class="resolving-state">
+    <view class="spinner"></view>
+    <text class="resolving-text">图片加载中...</text>
+  </view>
+
+  <view wx:else class="content">
+    <view class="recipe-card">
+      <text class="prompt-card-label">生成配方</text>
+      <view class="recipe-line">
+        <text>内容来源</text>
+        <text>{{createMode === 'image' ? '照片为主' : '文字为主'}}</text>
+      </view>
+      <view wx:if="{{createMode === 'image'}}" class="recipe-line">
+        <text>视觉风格</text>
+        <text>{{displayStyleName}}</text>
+      </view>
+      <view wx:else class="recipe-line">
+        <text>生成方式</text>
+        <text>自由文生图</text>
+      </view>
+      <view class="recipe-line">
+        <text>画面比例</text>
+        <text>{{aspectRatioLabel}}</text>
+      </view>
+      <view class="recipe-line">
+        <text>质量</text>
+        <text>{{qualityLabel}}</text>
+      </view>
+      <view class="recipe-line">
+        <text>细节</text>
+        <text>{{imageDetailLabel}}</text>
+      </view>
+      <view wx:if="{{createMode === 'image' && imageControlLabel}}" class="recipe-line">
+        <text>照片约束</text>
+        <text>{{imageControlLabel}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{prompt}}" class="prompt-card">
+      <text class="prompt-card-label">{{createMode === 'image' ? '补充限制' : '画面内容'}}</text>
+      <text class="prompt-card-text">{{prompt}}</text>
+    </view>
+
+    <view wx:if="{{isSuccess}}" class="viewer-section">
+      <view class="viewer-stage" bindtap="onPreviewResult">
+        <image
+          wx:if="{{resultUrl}}"
+          src="{{resultUrl}}"
+          mode="aspectFit"
+          class="result-img"
+          lazy-load="{{true}}"
+        />
+        <view wx:else class="img-empty">
+          <text class="img-empty-text">{{assetsExpired ? '图片已过期' : '图片不可用'}}</text>
+        </view>
+      </view>
+      <view wx:if="{{originalUrl}}" class="original-card compact" bindtap="onPreviewOriginal">
+        <image src="{{originalUrl}}" mode="aspectFill" class="original-card-thumb" lazy-load="{{true}}" />
+        <view class="original-card-copy">
+          <text class="original-card-title">参考图预览</text>
+          <text class="original-card-desc">点击查看参考图</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{isProcessing && originalUrl}}" class="viewer-section">
+      <view class="viewer-stage original-only" bindtap="onPreviewOriginal">
+        <image
+          src="{{originalUrl}}"
+          mode="aspectFit"
+          class="result-img"
+          lazy-load="{{true}}"
+        />
+      </view>
+    </view>
+
+    <view wx:if="{{isDeleted}}" class="deleted-hint">
+      <text class="deleted-title">作品已删除</text>
+      <text class="deleted-desc">这条记录已经从作品列表移除，无法继续操作。</text>
+    </view>
+
+    <view wx:elif="{{isProcessing}}" class="processing-hint">
+      <view class="spinner small"></view>
+      <text class="processing-hint-text">生成中，完成后自动刷新。</text>
+    </view>
+
+    <view wx:if="{{isFailed}}" class="fail-hint">
+      <text class="fail-hint-title">生成失败</text>
+      <text wx:if="{{errorMessage}}" class="fail-hint-text">{{errorMessage}}</text>
+      <text wx:else class="fail-hint-text">可以重新生成，或回到创作页换一个描述。</text>
+      <view class="fail-actions">
+        <button class="inline-btn" hover-class="btn-hover" bindtap="onGoCreate">去创作</button>
+      </view>
+    </view>
+
+    <view wx:if="{{isFailed && originalUrl}}" class="original-card" bindtap="onPreviewOriginal">
+      <image src="{{originalUrl}}" mode="aspectFill" class="original-card-thumb" lazy-load="{{true}}" />
+      <view class="original-card-copy">
+        <text class="original-card-title">参考图预览</text>
+        <text class="original-card-desc">点击查看参考图</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!resolving}}" class="bottom-action-bar {{isSuccess ? 'success-mode' : isDeleted ? 'single-mode' : 'two-mode'}}">
+    <button
+      wx:if="{{isSuccess}}"
+      class="bar-btn primary {{!resultUrl ? 'disabled' : ''}}"
+      hover-class="btn-hover"
+      disabled="{{!resultUrl}}"
+      bindtap="onDownloadResult"
+    >保存结果</button>
+    <button
+      wx:elif="{{isFailed}}"
+      class="bar-btn primary"
+      hover-class="btn-hover"
+      bindtap="onRetry"
+    >重新生成</button>
+    <button
+      wx:elif="{{isDeleted}}"
+      class="bar-btn primary"
+      hover-class="btn-hover"
+      bindtap="onGoCreate"
+    >去创作</button>
+    <button
+      wx:else
+      class="bar-btn primary disabled"
+      disabled="{{true}}"
+    >生成中</button>
+    <button wx:if="{{isSuccess && resultUrl}}" class="bar-btn share" open-type="share" hover-class="btn-hover">分享</button>
+    <button wx:if="{{!isDeleted}}" class="bar-btn more" hover-class="btn-hover" bindtap="onMoreAction">更多</button>
+  </view>
+</view>

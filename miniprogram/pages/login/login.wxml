@@ -1,0 +1,99 @@
+<view class="login-page">
+  <view class="paper-grain"></view>
+  <view class="paper-chip chip-yellow"></view>
+  <view class="paper-chip chip-green"></view>
+  <view class="paper-chip chip-note"></view>
+
+  <view class="brand-block">
+    <text class="brand-title">SnapDoodle</text>
+    <view class="brand-rule"></view>
+    <view class="brand-tag">
+      <text>AI 图片创作</text>
+    </view>
+  </view>
+
+  <view class="proof-wrap">
+    <view class="proof-back back-left"></view>
+    <view class="proof-back back-right"></view>
+
+    <view class="proof-sheet">
+      <view class="proof-head">
+        <text class="proof-label">SNAPDOODLE PROOF SHEET</text>
+        <text class="proof-date">DATE: 2026/05/24</text>
+        <text class="proof-no">#23</text>
+      </view>
+
+      <view class="stamp-card">
+        <text>把灵感</text>
+        <text>变成画面。</text>
+      </view>
+
+      <view class="photo-layout">
+        <image class="photo photo-left" src="/assets/style-covers/doodle-travel.jpg" mode="aspectFill" />
+        <image class="photo photo-main" src="/assets/style-covers/film-90s.jpg" mode="aspectFill" />
+        <view class="right-stack">
+          <image class="photo photo-small" src="/assets/style-covers/scrapbook.jpg" mode="aspectFill" />
+          <image class="photo photo-small" src="/assets/style-covers/aaa-game-landscape.jpg" mode="aspectFill" />
+        </view>
+      </view>
+
+      <view class="proof-notes">
+        <text>ISO 200</text>
+        <text>f/4.0</text>
+        <text>1/250</text>
+        <view class="swatch swatch-yellow"></view>
+        <view class="swatch swatch-red"></view>
+        <view class="swatch swatch-green"></view>
+        <view class="swatch swatch-black"></view>
+      </view>
+
+      <view class="scribble scribble-light">light texture</view>
+      <view class="scribble scribble-mood">mood 01</view>
+      <view class="tape tape-top"></view>
+      <view class="tape tape-left"></view>
+    </view>
+  </view>
+
+  <view class="identity-panel">
+    <view class="clip"></view>
+    <view class="panel-title-strip">
+      <text>开启云端创作身份</text>
+    </view>
+
+    <view class="ledger-row">
+      <text class="ledger-index yellow">01</text>
+      <text class="ledger-text">用于同步额度和记录生成消耗</text>
+    </view>
+    <view class="ledger-row">
+      <text class="ledger-index green">02</text>
+      <text class="ledger-text">5 点额度</text>
+    </view>
+    <view class="ledger-row">
+      <text class="ledger-index red">03</text>
+      <text class="ledger-text">作品保留 48 小时</text>
+    </view>
+  </view>
+
+  <view wx:if="{{errorText}}" class="error-note">
+    <text>{{errorText}}</text>
+  </view>
+
+  <view class="bottom-actions">
+    <button
+      class="primary-btn"
+      hover-class="primary-btn-hover"
+      disabled="{{loading}}"
+      loading="{{loading}}"
+      bindtap="onLogin"
+    >
+      {{loading ? '正在开启...' : '开启并继续'}}
+    </button>
+    <button class="secondary-btn" hover-class="secondary-btn-hover" bindtap="onSkip">先去看看</button>
+    <view class="agreement">
+      <text>登录即表示同意</text>
+      <text class="link">《用户协议》</text>
+      <text>和</text>
+      <text class="link">《隐私政策》</text>
+    </view>
+  </view>
+</view>

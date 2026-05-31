@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/history/history",
+    "pages/me/me"
+  ],
+  "subPackages": [
+    {
+      "root": "subpackages/result",
+      "pages": [
+        "pages/result/result",
+        "pages/detail/detail"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTitleText": "SnapDoodle",
+    "navigationBarBackgroundColor": "#FFF7EC",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF7EC",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#62564D",
+    "selectedColor": "#E94F37",
+    "backgroundColor": "#FFF7EC",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "创作"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "作品"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "cloud": true,
+  "sitemapLocation": "sitemap.json"
+}
