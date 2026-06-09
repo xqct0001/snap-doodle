@@ -1,7 +1,7 @@
 const handlers = require('./handlers');
 const { auth, validate, logger } = require('./middleware');
 
-const ADMIN_PAGE_URL = 'https://cloud1-d0ga0f2se408e0548-1433314568.tcloudbaseapp.com/snapdoodle-admin/index.html?v=20260527-admin-ui-v15';
+const ADMIN_PAGE_URL = 'https://cloud1-d0ga0f2se408e0548-1433314568.tcloudbaseapp.com/snapdoodle-admin/index.html?v=20260609-admin-titlebar-v26';
 const BASE_HTTP_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'access-control-allow-methods': 'GET,POST,OPTIONS',
