@@ -2,7 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/login/login",
-    "pages/history/history"
+    "pages/history/history",
+    "pages/me/me"
   ],
   "subPackages": [
     {
@@ -15,16 +16,16 @@
   ],
   "window": {
     "navigationBarTitleText": "SnapDoodle",
-    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarBackgroundColor": "#FFF7EC",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F8F8F8",
+    "backgroundColor": "#FFF7EC",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#FF6B9D",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
+    "color": "#62564D",
+    "selectedColor": "#E94F37",
+    "backgroundColor": "#FFF7EC",
+    "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/index/index",
@@ -33,6 +34,10 @@
       {
         "pagePath": "pages/history/history",
         "text": "作品"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
       }
     ]
   },

@@ -2,19 +2,19 @@ const doodle = require('./doodle');
 const film = require('./film');
 const toy = require('./toy');
 const portrait = require('./portrait');
+const creative = require('./creative');
 const magazine = require('./magazine');
 const infographic = require('./infographic');
-const creative = require('./creative');
 const { applyStyleMetadata } = require('./metadata');
 
 const categoriesMeta = [
   { categoryId: 'doodle', name: { zh: '涂鸦手写' }, icon: 'DO', sortOrder: 1 },
-  { categoryId: 'film', name: { zh: '胶片复古' }, icon: 'FM', sortOrder: 2 },
-  { categoryId: 'toy', name: { zh: '可爱玩具' }, icon: 'TY', sortOrder: 3 },
-  { categoryId: 'portrait', name: { zh: '人物美化' }, icon: 'PT', sortOrder: 4 },
-  { categoryId: 'magazine', name: { zh: '杂志排版' }, icon: 'MG', sortOrder: 5 },
-  { categoryId: 'infographic', name: { zh: '信息图卡' }, icon: 'IG', sortOrder: 6 },
-  { categoryId: 'creative', name: { zh: '创意风格' }, icon: 'CR', sortOrder: 7 },
+  { categoryId: 'toy', name: { zh: '潮玩贴纸' }, icon: 'TY', sortOrder: 2 },
+  { categoryId: 'portrait', name: { zh: '动漫漫画' }, icon: 'AN', sortOrder: 3 },
+  { categoryId: 'creative', name: { zh: '创意玩法' }, icon: 'CR', sortOrder: 4 },
+  { categoryId: 'film', name: { zh: '胶片复古' }, icon: 'FM', sortOrder: 5 },
+  { categoryId: 'magazine', name: { zh: '杂志排版' }, icon: 'MG', sortOrder: 6 },
+  { categoryId: 'infographic', name: { zh: '信息图卡' }, icon: 'IF', sortOrder: 7 },
 ];
 
 const rawStyles = [
@@ -22,9 +22,9 @@ const rawStyles = [
   ...film,
   ...toy,
   ...portrait,
+  ...creative,
   ...magazine,
   ...infographic,
-  ...creative,
 ];
 
 function normalizePromptTemplate(style) {

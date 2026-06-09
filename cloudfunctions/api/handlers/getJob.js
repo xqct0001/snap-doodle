@@ -1,4 +1,5 @@
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
 const { publicJob } = require('./jobResponse');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -25,6 +26,22 @@ function deletedResponse(job) {
   };
 }
 
+function buildJobKey(openId, jobId) {
+  return crypto.createHash('sha1').update(`${openId}:${jobId}`).digest('hex');
+}
+
+async function readJob(jobId, openId) {
+  try {
+    const direct = await db.collection('jobs').doc(buildJobKey(openId, jobId)).get();
+    if (direct && direct.data && direct.data.openId === openId && direct.data.jobId === jobId) {
+      return direct.data;
+    }
+  } catch (_) {}
+
+  const res = await db.collection('jobs').where({ jobId, openId }).limit(1).get();
+  return res.data && res.data[0] ? res.data[0] : null;
+}
+
 module.exports = async (params) => {
   const { jobId, openId } = params;
 
@@ -33,8 +50,7 @@ module.exports = async (params) => {
   }
 
   try {
-    const res = await db.collection('jobs').where({ jobId, openId }).limit(1).get();
-    const job = res.data && res.data[0];
+    const job = await readJob(jobId, openId);
     if (!job) return notFoundResponse(jobId);
     if (job.isDeleted || job.status === 'DELETED') return deletedResponse(job);
     return publicJob(job);

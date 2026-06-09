@@ -2,10 +2,22 @@
   "timeout": 300,
   "envVariables": {
     "OPENAI_API_KEY": "YOUR_API_KEY_HERE",
-    "OPENAI_BASE_URL": "https://YOUR_AI_PROXY_HOST",
+    "OPENAI_BASE_URL": "https://YOUR_IMAGE_EDIT_PROXY_HOST",
     "OPENAI_IMAGE_MODEL": "gpt-image-2",
+    "OPENAI_EDIT_BASE_URL": "https://YOUR_IMAGE_EDIT_PROXY_HOST",
+    "OPENAI_EDIT_IMAGE_MODEL": "gpt-image-2",
+    "CODEX_IMAGE_BASE_URL": "https://YOUR_9ROUTER_PROXY_HOST",
+    "CODEX_IMAGE_API_KEY": "YOUR_9ROUTER_KEY_HERE",
+    "CODEX_IMAGE_MODEL": "cx/gpt-5.5-image",
+    "OPENAI_IMAGE_SIZE": "auto",
+    "OPENAI_IMAGE_QUALITY": "auto",
+    "OPENAI_IMAGE_BACKGROUND": "auto",
+    "OPENAI_IMAGE_DETAIL": "high",
     "OPENAI_TEXT_MODEL": "gpt-5.2",
     "QWEN_BASE_URL": "https://YOUR_QWEN_PROXY_HOST",
-    "QWEN_API_KEY": "YOUR_QWEN_API_KEY_HERE"
+    "QWEN_API_KEY": "YOUR_QWEN_API_KEY_HERE",
+    "SNAPDOODLE_ADMIN_TOKEN": "replace-with-a-long-random-token",
+    "SNAPDOODLE_ADMIN_ALLOWED_ORIGINS": "https://YOUR_ADMIN_HOST",
+    "SNAPDOODLE_ALLOW_INSECURE_MODEL_UPSTREAM": "false"
   }
 }

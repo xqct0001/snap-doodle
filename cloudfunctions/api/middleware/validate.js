@@ -1,5 +1,36 @@
 const RULES = {
+  admin: {
+    required: ['adminAction', 'token'],
+    optional: [
+      'category',
+      'categoryId',
+      'style',
+      'styleId',
+      'asset',
+      'overwrite',
+      'keyword',
+      'userKey',
+      'status',
+      'pageSize',
+      'plan',
+      'planId',
+      'amount',
+      'reason',
+      'requestId',
+      'periodDays',
+      'remark',
+      'provider',
+      'providerId',
+      'profile',
+      'profileId',
+      'draft',
+    ],
+  },
   login: {
+    optional: ['profile'],
+  },
+  getMe: {},
+  updateProfile: {
     optional: ['profile'],
   },
   getStyles: {},
@@ -7,7 +38,11 @@ const RULES = {
     required: ['jobId'],
   },
   generate: {
-    required: ['styleId', 'imageFileId'],
+    optional: ['styleId', 'imageFileId', 'uploadTicket', 'prompt', 'modelId', 'aspectRatio', 'imageControl', 'quality', 'background', 'imageDetail'],
+  },
+  getImageModels: {
+  },
+  getCreationConfig: {
   },
   getJob: {
     required: ['jobId'],
@@ -16,6 +51,9 @@ const RULES = {
     optional: ['pageSize', 'cursor'],
   },
   deleteJob: {
+    required: ['jobId'],
+  },
+  markLocalResultLost: {
     required: ['jobId'],
   },
 };
@@ -41,6 +79,19 @@ function check(action, data) {
   }
   if (data.imageFileId && typeof data.imageFileId !== 'string') {
     errors.push('Invalid imageFileId');
+  }
+  if (action === 'generate' && data.imageFileId && !data.uploadTicket) {
+    errors.push('Missing parameter: uploadTicket');
+  }
+  if (data.uploadTicket && !/^[a-f0-9]{40}$/i.test(String(data.uploadTicket))) {
+    errors.push('Invalid uploadTicket');
+  }
+  if (data.modelId && !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,95}$/.test(String(data.modelId))) {
+    errors.push('Invalid modelId');
+  }
+  if (data.prompt !== undefined) {
+    const prompt = String(data.prompt || '');
+    if (prompt.length > 2000) errors.push('Prompt is too long');
   }
   return errors;
 }

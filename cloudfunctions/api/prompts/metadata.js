@@ -1,8 +1,8 @@
 const CATEGORY_THEMES = {
-  doodle: { start: '#FFE0EC', end: '#FFF6FA', accent: '#FF6B9D', ink: '#7D3551' },
+  doodle: { start: '#FFF1D6', end: '#FFF9EF', accent: '#E94F37', ink: '#1C1A17' },
   film: { start: '#F7E6D0', end: '#FFF8EF', accent: '#D48848', ink: '#694A21' },
-  toy: { start: '#E4F4FF', end: '#F6FBFF', accent: '#4FA0D8', ink: '#29516B' },
-  portrait: { start: '#EEE7FF', end: '#FAF8FF', accent: '#8A73E6', ink: '#4F4580' },
+  toy: { start: '#E2F3EC', end: '#F7FFF9', accent: '#4D8F7C', ink: '#1E5C47' },
+  portrait: { start: '#FFECCF', end: '#FFF9EF', accent: '#1C1A17', ink: '#1C1A17' },
   magazine: { start: '#FFE8E2', end: '#FFF8F6', accent: '#E17C5C', ink: '#7A4332' },
   infographic: { start: '#DDF5EE', end: '#F6FFFB', accent: '#3BAA80', ink: '#1E5C47' },
   creative: { start: '#FFECCF', end: '#FFF9EF', accent: '#D7922E', ink: '#6C4B14' },
@@ -31,15 +31,15 @@ const metadata = {
     previewTheme: { start: '#DDF5EE', end: '#F6FFFB', accent: '#3BAA80', ink: '#1E5C47' },
   },
   'doodle-travel': {
-    description: '手写涂鸦、贴纸描边、旅行日记感',
+    description: '手账涂鸦、路线箭头、贴纸描边',
     allowText: false,
   },
   'doodle-poetic': {
-    description: '诗意手写文字、治愈文案氛围',
+    description: '短句手写、留白文案、日记氛围',
     allowText: true,
   },
   'doodle-playful': {
-    description: '互动线条、趣味涂鸦、搞怪注释',
+    description: '互动箭头、手绘标注、照片整活感',
     allowText: true,
   },
   'macaron-doodle': {
@@ -63,7 +63,7 @@ const metadata = {
     allowText: true,
   },
   'chibi-toy': {
-    description: 'Q 版潮玩手办、透明玩具包装',
+    description: '3D收藏手办、透明展示盒、潮玩质感',
     allowText: true,
   },
   'plush-3d': {
@@ -79,16 +79,27 @@ const metadata = {
     allowText: false,
   },
   anime: {
-    description: '日系动漫头像、清晰线稿上色',
+    description: '清爽动漫头像、干净线稿、社交头像',
     allowText: false,
   },
+  'manga-aura-portrait': {
+    description: '真人漫画融合、黑白漫画海报、紫色动漫眼、蓝光氛围',
+    allowText: false,
+    previewTheme: { start: '#10131A', end: '#F4F7FB', accent: '#2F8CFF', ink: '#161A22' },
+  },
   'pixel-art': {
-    description: '16 位像素游戏感、复古颗粒边缘',
+    description: '低分辨率像素重绘、清晰方块轮廓、复古 RPG 色板',
+    promptSummary: '像素级重绘、16-bit 游戏画面、硬边轮廓与复古色板',
     allowText: false,
   },
   'ms-paint': {
-    description: '鼠标涂鸦、灵魂画手搞怪效果',
+    description: '鼠标涂鸦、低手感热梗、白底表情包',
     allowText: false,
+  },
+  'color-doodle-portrait': {
+    description: '彩色手绘头像、黑色草稿线、活泼涂鸦背景',
+    allowText: false,
+    previewTheme: { start: '#FFEAD9', end: '#FFF9F0', accent: '#E94F37', ink: '#1C1A17' },
   },
   'magazine-vogue': {
     description: '高级时尚封面、杂志排版大片',
@@ -115,19 +126,19 @@ const metadata = {
     allowText: true,
   },
   'mini-me': {
-    description: '手指小人、3D 卡通分身创意照',
+    description: '手指小人、3D分身、个人IP照片',
     allowText: false,
   },
   'manga-panel': {
-    description: '黑白漫画分镜、网点和速度线',
+    description: '漫画分镜叙事、网点、速度线',
     allowText: true,
   },
   'sticker-pack': {
-    description: '多表情贴纸包、粗白描边社交感',
+    description: '多表情贴纸包、粗白描边、聊天感',
     allowText: true,
   },
   'anti-ai': {
-    description: '粗粝闪光、反精致胶片随手感',
+    description: '粗粝闪光、随手拍、反精致情绪片',
     allowText: false,
   },
 };
@@ -163,7 +174,7 @@ function applyStyleMetadata(style) {
   const sampleImages = (item.sampleImages && item.sampleImages.length)
     ? item.sampleImages
     : (style.sampleImages && style.sampleImages.length ? style.sampleImages : (coverImage ? [coverImage] : []));
-  const status = item.status || style.status || (style.isActive === false ? 'archived' : 'active');
+  const status = item.status || style.status || (style.isActive === false ? 'draft' : 'active');
   const updatedAt = style.updatedAt || item.updatedAt || '';
 
   return {

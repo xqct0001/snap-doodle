@@ -1,10 +1,13 @@
 const api = require('./api');
-const localJobs = require('./localJobs');
 
 const STORAGE_KEY = 'snapdoodleAuth';
 
 let currentAuth = null;
 let loginPromise = null;
+
+function loginRequiredError() {
+  return Object.assign(new Error('请先登录'), { code: 'LOGIN_REQUIRED' });
+}
 
 function readStoredAuth() {
   try {
@@ -22,9 +25,6 @@ function writeStoredAuth(auth) {
   } catch (_) {}
   const app = typeof getApp === 'function' ? getApp() : null;
   if (app && app.globalData) app.globalData.auth = auth;
-  if (auth && auth.user && auth.user.userKey) {
-    localJobs.migrateLegacyJobs(auth.user.userKey);
-  }
 }
 
 function restore() {
@@ -61,12 +61,43 @@ async function login(profile = {}) {
   return loginPromise;
 }
 
+async function refreshMe() {
+  const cached = getAuth();
+  if (!cached || !cached.user || !cached.user.userKey) {
+    throw loginRequiredError();
+  }
+  const res = await api.getMe();
+  const auth = {
+    user: res.user,
+    loggedInAt: new Date().toISOString(),
+  };
+  writeStoredAuth(auth);
+  return auth;
+}
+
+async function updateProfile(profile = {}) {
+  const cached = getAuth();
+  if (!cached || !cached.user || !cached.user.userKey) {
+    throw loginRequiredError();
+  }
+  const res = await api.updateProfile(profile);
+  const auth = {
+    user: res.user,
+    loggedInAt: new Date().toISOString(),
+  };
+  writeStoredAuth(auth);
+  return auth;
+}
+
 async function ensureLogin(options = {}) {
   const cached = getAuth();
   if (cached && cached.user && cached.user.userKey && !options.refresh) {
     return cached;
   }
-  return login(options.profile || {});
+  if (options.explicit === true || options.refresh === true) {
+    return login(options.profile || {});
+  }
+  throw loginRequiredError();
 }
 
 function logoutLocal() {
@@ -85,5 +116,8 @@ module.exports = {
   getUserKey,
   ensureLogin,
   login,
+  refreshMe,
+  updateProfile,
   logoutLocal,
+  loginRequiredError,
 };

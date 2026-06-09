@@ -11,8 +11,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Transform this photo into a high-fashion magazine cover. Bold editorial typography — large title across top third in white sans-serif, subtitle lines below in smaller size. Keep the photo as the full background, subjects centered. Add cover lines on the sides: 'EXCLUSIVE', 'THE 2026 ISSUE', 'PHOTOGRAPHED BY [NAME]'. Barcode in bottom-right corner. Clean, premium, Vogue-esque layout.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Transform the uploaded photo into a premium high-fashion magazine cover. Keep the photo as a full-bleed background with the subject centered and recognizable. Add bold editorial typography across the top third using a generic fictional title such as "STUDIO" or "STYLE". Add a few short side cover lines such as "EXCLUSIVE", "NEW ISSUE", and "PORTRAIT STORY". Add a small barcode-like graphic in the bottom-right corner. Clean, expensive, contemporary editorial layout with strong hierarchy and no real publication names.`,
+      negativeHints: ['watermark', 'signature', 'real magazine logo', 'fake brand mark', 'bad typography', 'text over face'],
     },
     modelPrefer: 'gpt-image-2',
     params: { size: '1080x1350', quality: 'high' },
@@ -30,8 +30,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Edit this photo in Korean magazine editorial style. Soft pastel color grading, clean layout. Add Korean-style typography: one line of Hangul text in elegant serif, one line of English subtitle below. Thin white border frame, minimal design. Airy, clean, sophisticated K-magazine aesthetic.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Edit this photo as a clean Korean-inspired editorial page. Use soft pastel color grading, a thin white border frame, elegant negative space, and minimal refined typography. Add one short decorative Hangul-style title or abstract editorial title plus one short English subtitle, placed away from faces and important details. The result should feel airy, delicate, modern, and sophisticated.`,
+      negativeHints: ['watermark', 'signature', 'fake Hangul blocks', 'dense text', 'text covering face', 'messy layout'],
     },
     modelPrefer: 'gpt-image-2',
     params: { size: '1080x1350', quality: 'high' },
@@ -49,8 +49,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Edit this photo into a fashion lookbook layout. Keep the original photo as the main visual. Add: thin indicator lines pointing to clothing items, small color swatch circles showing palette, brand tag labels. Magazine-style typography for item descriptions. Clean white space margins, editorial layout.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Edit the uploaded photo into a clean fashion lookbook layout. Keep the original subject as the main visual. Add thin indicator lines pointing to clothing or accessory details, small color swatch circles showing the palette, and generic item labels such as "jacket", "texture", "tone", or "detail". Use generous white space, crisp alignment, and restrained editorial typography. Do not invent real brand names.`,
+      negativeHints: ['watermark', 'signature', 'real brand label', 'bad typography', 'text over face', 'cluttered annotations'],
     },
     modelPrefer: 'gpt-image-2',
     params: { size: '1080x1350', quality: 'high' },

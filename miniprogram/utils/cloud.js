@@ -4,7 +4,7 @@ let initialized = false;
 
 function initCloud() {
   if (!wx.cloud) {
-    console.error('Please use base library 2.2.3 or above');
+    console.warn('Please use base library 2.2.3 or above');
     return false;
   }
 

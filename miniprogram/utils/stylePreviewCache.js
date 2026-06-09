@@ -53,6 +53,10 @@ function isRenderableSource(src) {
     && !lower.startsWith('https://');
 }
 
+function fallbackPreview(style) {
+  return isRenderableSource(style.localPreviewImage) ? style.localPreviewImage : '';
+}
+
 function getExtension(src) {
   const clean = String(src || '').split('?')[0].toLowerCase();
   const match = clean.match(/\.([a-z0-9]+)$/);
@@ -62,7 +66,8 @@ function getExtension(src) {
 
 function buildCacheKey(style) {
   const version = style.version || style.updatedAt || style.previewImage || '';
-  return `style-cover:${style.styleId || hashText(style.previewImage)}:${version}`;
+  const source = style.previewSourceFileId || style.previewImage || '';
+  return `style-cover:${style.styleId || hashText(source)}:${version}:${hashText(source)}`;
 }
 
 function buildCachePath(style) {
@@ -313,9 +318,11 @@ async function resolveStylePreviewImages(styles, options = {}) {
   const resolved = list.map((style) => {
     const source = style.previewImage || '';
     const isCloud = isCloudFile(source);
+    const fallback = fallbackPreview(style);
     return {
       ...style,
-      previewImage: cachedMap[source] || (isCloud ? '' : (isRenderableSource(source) ? source : '')),
+      previewImage: cachedMap[source]
+        || (isCloud ? (tempMap[source] || fallback) : (isRenderableSource(source) ? source : fallback)),
       previewRemoteUrl: tempMap[source] || '',
       previewSourceFileId: source,
     };

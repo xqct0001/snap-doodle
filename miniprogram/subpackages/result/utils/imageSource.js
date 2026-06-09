@@ -29,7 +29,7 @@ function isHttpSource(value) {
 
 function isRenderableImageSource(value) {
   const normalized = normalizeImageRef(value);
-  return typeof value === 'string' && !!value && !isCloudFile(normalized);
+  return typeof value === 'string' && !!normalized && !isCloudFile(normalized);
 }
 
 function isLocalSource(value) {

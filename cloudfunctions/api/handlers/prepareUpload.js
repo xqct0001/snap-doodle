@@ -5,6 +5,7 @@ const { buildUserKey } = require('./userIdentity');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const UPLOAD_TICKET_TTL_MS = 30 * 60 * 1000;
 
 const EXT_MAP = {
   '.png': '.png',
@@ -46,6 +47,7 @@ module.exports = async (params) => {
         jobId,
         cloudPath,
         status: 'PENDING',
+        expireAt: new Date(Date.now() + UPLOAD_TICKET_TTL_MS),
         createdAt: db.serverDate(),
         updatedAt: db.serverDate(),
       },

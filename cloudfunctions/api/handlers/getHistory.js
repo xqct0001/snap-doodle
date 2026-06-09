@@ -8,6 +8,12 @@ function isMissingCollectionError(err) {
   return Boolean(err && err.message && err.message.includes('database collection not exists'));
 }
 
+function isExpired(value) {
+  if (!value) return false;
+  const time = new Date(value).getTime();
+  return Boolean(time && !Number.isNaN(time) && time <= Date.now());
+}
+
 module.exports = async (params) => {
   const { openId, pageSize = 20, cursor } = params;
 
@@ -39,8 +45,8 @@ module.exports = async (params) => {
 
     const fileIds = [];
     items.forEach((item) => {
-      if (item.resultFileId) fileIds.push(item.resultFileId);
-      if (item.originalFileId) fileIds.push(item.originalFileId);
+      if (item.resultFileId && !isExpired(item.resultExpireAt || item.assetsExpireAt)) fileIds.push(item.resultFileId);
+      if (item.originalFileId && !isExpired(item.sourceExpireAt)) fileIds.push(item.originalFileId);
     });
     const thumbMap = {};
 
@@ -56,11 +62,14 @@ module.exports = async (params) => {
     }
 
     return {
-      items: items.map((item) => ({
-        ...publicJob(item),
-        thumbUrl: item.resultFileId ? (thumbMap[item.resultFileId] || '') : '',
-        originalThumbUrl: item.originalFileId ? (thumbMap[item.originalFileId] || '') : '',
-      })),
+      items: items.map((item) => {
+        const job = publicJob(item);
+        return {
+          ...job,
+          thumbUrl: job.resultFileId && !job.resultExpired ? (thumbMap[job.resultFileId] || '') : '',
+          originalThumbUrl: job.originalFileId && !job.sourceExpired ? (thumbMap[job.originalFileId] || '') : '',
+        };
+      }),
       nextCursor,
       hasMore,
     };

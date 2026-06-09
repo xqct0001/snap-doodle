@@ -11,8 +11,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Xiaohongshu style knowledge infographic card, 3:4 vertical. Top title bar: deep purple background, bold white Chinese title 56pt. Subtitle 24pt light purple. Middle content: 5 numbered points, each with number badge + title + 30-word explanation. Bottom: pink CTA button '收藏不迷路'. Colors: deep purple #2D1B69, bright pink accent #FF6B9D. High-fidelity Chinese typography, crisp text rendering, no watermark, no duplicate text.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Create a clean social knowledge infographic card from the uploaded image, 3:4 vertical. Use the image content as the topic inspiration. Top: bold Chinese title area with a short real title, no more than 8 Chinese characters. Middle: 3 to 5 numbered insight blocks, each with a short heading and concise one-line explanation. Bottom: small friendly callout such as "收藏备用". Use deep purple and pink accents, crisp hierarchy, generous spacing, and high-fidelity Chinese typography. Keep text short and legible.`,
+      negativeHints: ['watermark', 'signature', 'fake Chinese characters', 'duplicated text', 'dense paragraphs', 'tiny unreadable text'],
     },
     modelPrefer: 'qwen-image-2-0-pro',
     params: { size: '1080x1350', quality: 'high' },
@@ -30,8 +30,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Xiaohongshu tutorial step diagram, 3:4 vertical, warm beige background. Top main title '[Topic] Done in 3 Minutes' bold black 56pt. Middle: 3 step blocks vertically arranged. Each block: large step number left (01/02/03), step title + 25-word description right. Bottom: result showcase image + text 'Done!'. Hand-drawn illustration style icons, warm orange-yellow accent color. Crisp typography, clear hierarchy, no watermark.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Create a warm step-by-step tutorial card inspired by the uploaded image, 3:4 vertical. Use a soft warm background. Top: short clear title. Middle: three vertical step blocks labeled 01, 02, 03, each with a short heading and one brief line. Bottom: small result showcase area. Use simple hand-drawn icons, warm orange accents, crisp typography, and clear spacing. Keep all text short and readable.`,
+      negativeHints: ['watermark', 'signature', 'fake text', 'duplicated steps', 'tiny unreadable text', 'messy layout'],
     },
     modelPrefer: 'gpt-image-2',
     params: { size: '1080x1350', quality: 'high' },
@@ -49,8 +49,8 @@ const styles = [
     coverImage: '',
     promptTemplate: {
       system: 'You are an expert photo editor. Edit the uploaded photo according to the instructions.',
-      user: `Xiaohongshu data card, 3:4 vertical, dark blue gradient background. Top title '[Data Topic] 2026 Latest Data' white 52pt. Middle: 1 core large number '[Key Number]' occupying 40% height. Below number: data source note 12pt light blue. Lower middle: 3 supplementary data lines, each with icon + data + brief description. Bottom: light CTA 'Share with colleagues'. Colors: dark blue #0F172A to #1E40AF gradient, white high-contrast text. High-fidelity typography, crisp small text.`,
-      negativeHints: ['watermark', 'signature'],
+      user: `Create a dark data-style visual card inspired by the uploaded image, 3:4 vertical. Use a deep blue high-contrast background. Top: short topic title. Middle: one large central number or keyword based on the image theme. Lower area: three compact supporting data rows with simple icons and brief labels. Bottom: small neutral callout. Use clean white typography, strong hierarchy, and avoid pretending to cite real sources.`,
+      negativeHints: ['watermark', 'signature', 'fake source citation', 'fake Chinese characters', 'tiny unreadable text', 'cluttered data'],
     },
     modelPrefer: 'gpt-image-2',
     params: { size: '1080x1350', quality: 'high' },

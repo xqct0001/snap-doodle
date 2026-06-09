@@ -1,13 +1,11 @@
 const styleCatalog = require('./styleCatalog');
-const { buildStyleCoverFileId } = require('./styleAssets');
+const { buildStyleCoverFileId, buildLocalStyleCoverPath } = require('./styleAssets');
 
 const CATEGORY_LABELS = {
   doodle: '涂鸦手写',
   film: '胶片复古',
-  toy: '可爱玩具',
-  portrait: '人物头像',
-  magazine: '杂志排版',
-  infographic: '知识图解',
+  toy: '潮玩贴纸',
+  portrait: '动漫漫画',
   creative: '创意玩法',
 };
 
@@ -20,6 +18,14 @@ function buildPreviewStyle(theme = {}) {
 
 function getCategoryLabel(categoryId) {
   return CATEGORY_LABELS[categoryId] || categoryId || '风格';
+}
+
+function getCategoryDisplayName(category) {
+  if (category && category.name) {
+    if (category.name.zh) return category.name.zh;
+    if (category.name.en) return category.name.en;
+  }
+  return getCategoryLabel(category && category.categoryId);
 }
 
 function getDisplayName(rawStyle) {
@@ -38,17 +44,21 @@ function buildPromptSummary(displayName, categoryLabel, allowText) {
 }
 
 function normalizeStyleForDisplay(category, rawStyle) {
-  const coverImage = rawStyle.coverImage || buildStyleCoverFileId(rawStyle.styleId);
+  const explicitCoverImage = rawStyle.coverImage || rawStyle.coverImageUrl || '';
+  const fallbackCoverImage = buildStyleCoverFileId(rawStyle.styleId);
+  const coverImage = explicitCoverImage || fallbackCoverImage;
+  const localPreviewImage = buildLocalStyleCoverPath(rawStyle.styleId);
   const sampleImages = Array.isArray(rawStyle.sampleImages) && rawStyle.sampleImages.length
     ? rawStyle.sampleImages
     : (coverImage ? [coverImage] : []);
-  const previewImage = sampleImages[0] || coverImage || '';
+  const previewImage = localPreviewImage || explicitCoverImage || sampleImages[0] || fallbackCoverImage;
   const previewTheme = rawStyle.previewTheme || {};
-  const categoryLabel = getCategoryLabel(category.categoryId);
+  const categoryLabel = getCategoryDisplayName(category);
   const displayName = getDisplayName(rawStyle);
   const allowText = rawStyle.allowText === true;
   const promptSummary = buildPromptSummary(displayName, categoryLabel, allowText);
   const status = rawStyle.status || 'active';
+  const generateCount = Math.max(0, Number(rawStyle.generateCount || 0));
 
   return {
     styleId: rawStyle.styleId,
@@ -57,13 +67,15 @@ function normalizeStyleForDisplay(category, rawStyle) {
     categoryIcon: category.icon || '',
     displayName,
     description: rawStyle.description || '',
-    promptSummary,
+    promptSummary: rawStyle.promptSummary || promptSummary,
     displayTag: categoryLabel,
+    generateCount,
     displayTags: [],
     suitableFor: [],
     coverImage,
     sampleImages,
     previewImage,
+    localPreviewImage,
     previewTheme,
     previewStyle: buildPreviewStyle(previewTheme),
     allowText,
@@ -98,6 +110,7 @@ module.exports = {
   STYLE_NAME_MAP,
   buildPreviewStyle,
   flattenStyles,
+  getCategoryDisplayName,
   getCategoryLabel,
   normalizeStyleForDisplay,
 };

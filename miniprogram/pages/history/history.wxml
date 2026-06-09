@@ -1,8 +1,8 @@
 <view class="page">
   <view wx:if="{{jobs.length === 0 && !loading && !serverLoading}}" class="empty-state">
-    <view class="empty-icon"></view>
+    <view class="empty-mark"></view>
     <text class="empty-title">还没有作品</text>
-    <text class="empty-desc">先去生成一张作品，这里就会自动显示。</text>
+    <text class="empty-desc">生成后的图片会在云端保留 48 小时。</text>
     <button class="empty-btn" hover-class="btn-hover" bindtap="onGoCreate">去创作</button>
   </view>
 
@@ -10,34 +10,53 @@
     <view
       wx:for="{{jobs}}"
       wx:key="rowKey"
-      class="job-card"
+      class="job-card {{item.isFailed ? 'failed' : ''}} {{item.isProcessing ? 'processing-card' : ''}}"
       data-localjobid="{{item.localJobId}}"
-      data-jobid="{{item.jobId}}"
-      data-resultfileid="{{item.resultFileId}}"
-      data-originalfileid="{{item.originalFileId}}"
-      data-styleid="{{item.styleId}}"
+      data-rowkey="{{item.rowKey}}"
       bindtap="onTapJob"
     >
-      <view class="job-thumb-wrap">
-        <image wx:if="{{item.thumbSrc}}" class="job-thumb" src="{{item.thumbSrc}}" mode="aspectFill" />
-        <view wx:else class="job-thumb placeholder">
-          <text>图</text>
+      <view class="job-main">
+        <view class="job-thumb-wrap">
+          <image wx:if="{{item.thumbSrc}}" class="job-thumb" src="{{item.thumbSrc}}" mode="aspectFill" />
+          <view wx:else class="job-thumb placeholder">
+            <text>{{item.assetsExpired ? '图片已过期' : item.isFailed ? '未完成' : '生成中'}}</text>
+          </view>
+        </view>
+
+        <view class="job-info">
+          <view class="job-title-row">
+            <text class="job-style">{{item.displayStyleName}}</text>
+            <view class="job-status {{item.statusClass}}">
+              <text>{{item.statusText}}</text>
+            </view>
+          </view>
+          <text class="job-time">{{item.displayTime}}</text>
+          <view class="job-recipe">
+            <text>{{item.createMode === 'image' ? '图生图' : '文生图'}}</text>
+            <text>{{item.aspectRatioLabel}}</text>
+            <text>{{item.qualityLabel}}</text>
+            <text>{{item.imageDetailLabel}}</text>
+            <text wx:if="{{item.imageControlLabel}}">{{item.imageControlLabel}}</text>
+          </view>
+          <text wx:if="{{item.promptSummary}}" class="job-prompt">{{item.promptSummary}}</text>
+          <text wx:if="{{item.isFailed && item.errorMessage}}" class="job-error">{{item.errorMessage}}</text>
+          <text wx:elif="{{item.assetsExpired}}" class="job-hint">云端图片已超过 48 小时，记录仍保留。</text>
+          <text wx:elif="{{item.isProcessing}}" class="job-hint">正在处理，完成后云端保留 48 小时。</text>
         </view>
       </view>
-      <view class="job-info">
-        <text class="job-style">{{item.displayStyleName}}</text>
-        <text class="job-time">{{item.displayTime}}</text>
-      </view>
-      <view class="job-status {{item.statusClass}}">
-        <text>{{item.statusText}}</text>
+
+      <view wx:if="{{item.isFailed && !item.fromServer}}" class="job-actions">
+        <button
+          class="retry-btn"
+          data-localjobid="{{item.localJobId}}"
+          catchtap="onRetryJob"
+        >重新生成</button>
+        <text class="detail-link">查看详情</text>
       </view>
     </view>
 
-    <view wx:if="{{serverLoading}}" class="loading-more">
-      <text>加载中...</text>
-    </view>
-    <view wx:elif="{{!serverHasMore && jobs.length > 0}}" class="no-more">
-      <text>没有更多了</text>
+    <view wx:if="{{jobs.length > 0}}" class="no-more">
+      <text>作品图片云端保留 48 小时</text>
     </view>
   </view>
 </view>

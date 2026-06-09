@@ -1,0 +1,74 @@
+<view class="page">
+  <view class="profile-card {{profileDirty ? 'dirty' : ''}}">
+    <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image wx:if="{{draftAvatarUrl}}" class="avatar" src="{{draftAvatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar-placeholder">
+        <text class="avatar-symbol">+</text>
+      </view>
+      <view class="avatar-edit">换</view>
+    </button>
+
+    <view class="profile-body">
+      <input
+        class="nickname-input"
+        type="nickname"
+        value="{{draftNickName}}"
+        placeholder="填写昵称"
+        placeholder-class="nickname-placeholder"
+        bindinput="onNicknameInput"
+      />
+      <text class="user-key">ID {{user.shortUserKey || '未初始化'}}</text>
+    </view>
+
+    <button
+      wx:if="{{profileDirty}}"
+      class="save-chip"
+      disabled="{{saving}}"
+      bindtap="onSaveProfile"
+    >{{saving ? '保存中' : '保存'}}</button>
+  </view>
+
+  <view class="quota-card">
+    <view class="quota-top">
+      <view>
+        <text class="section-kicker">云端额度</text>
+        <view class="quota-number-row">
+          <text class="quota-number">{{user.creditsBalance}}</text>
+          <text class="quota-unit">点</text>
+        </view>
+      </view>
+      <button class="refresh-link" hover-class="link-hover" disabled="{{loading}}" bindtap="onRefresh">
+        {{loading ? '同步中' : '刷新'}}
+      </button>
+    </view>
+    <view class="quota-rule">
+      <text>每次生成消耗 1 点，失败自动退回云端账户；额度每半小时恢复 1 点，上限 30 点。</text>
+    </view>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-cell">
+      <text class="stat-value">{{localStats.total}}</text>
+      <text class="stat-label">作品</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-cell">
+      <text class="stat-value">{{localStats.success}}</text>
+      <text class="stat-label">已完成</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-cell">
+      <text class="stat-value">{{user.creditsUsed}}</text>
+      <text class="stat-label">已消耗</text>
+    </view>
+  </view>
+
+  <button class="primary-action" hover-class="primary-action-hover" bindtap="onGoCreate">
+    去创作
+  </button>
+
+  <view class="note-card">
+    <text class="note-title">云端作品库</text>
+    <text class="note-desc">上传图和生成图会存入云端并保留 48 小时，到期自动删除；作品记录会继续保留，过期图片会显示为已过期。</text>
+  </view>
+</view>

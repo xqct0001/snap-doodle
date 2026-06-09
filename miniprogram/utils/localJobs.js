@@ -31,24 +31,6 @@ function writeJobs(jobs) {
   return nextJobs;
 }
 
-function migrateLegacyJobs(userKey) {
-  if (!userKey) return;
-  try {
-    const legacy = wx.getStorageSync(STORAGE_KEY);
-    if (!Array.isArray(legacy) || !legacy.length) return;
-    const scopedKey = getStorageKey(userKey);
-    const scoped = wx.getStorageSync(scopedKey);
-    const scopedJobs = Array.isArray(scoped) ? scoped : [];
-    const existingIds = new Set(scopedJobs.map((job) => job.localJobId).filter(Boolean));
-    const merged = sortJobs([
-      ...scopedJobs,
-      ...legacy.filter((job) => !existingIds.has(job.localJobId)),
-    ]);
-    wx.setStorageSync(scopedKey, merged.slice(0, MAX_JOBS));
-    wx.removeStorageSync(STORAGE_KEY);
-  } catch (_) {}
-}
-
 function sortJobs(jobs) {
   return [...(jobs || [])].sort((a, b) => {
     const aTime = new Date(a.updatedAt || a.createdAt || 0).getTime();
@@ -103,6 +85,16 @@ function getJob(localJobId) {
   return readJobs().find((job) => job.localJobId === localJobId) || null;
 }
 
+function stats() {
+  const jobs = readJobs();
+  return {
+    total: jobs.length,
+    success: jobs.filter((job) => job.status === 'SUCCESS').length,
+    processing: jobs.filter((job) => ['PENDING', 'UPLOADING', 'PROCESSING'].includes(job.status)).length,
+    failed: jobs.filter((job) => job.status === 'FAILED').length,
+  };
+}
+
 function deleteJob(localJobId) {
   const jobs = readJobs();
   writeJobs(jobs.filter((job) => job.localJobId !== localJobId));
@@ -111,11 +103,11 @@ function deleteJob(localJobId) {
 module.exports = {
   STORAGE_KEY,
   getStorageKey,
-  migrateLegacyJobs,
   listJobs,
   createJob,
   updateJob,
   markRecoverableTimeout,
   getJob,
+  stats,
   deleteJob,
 };
