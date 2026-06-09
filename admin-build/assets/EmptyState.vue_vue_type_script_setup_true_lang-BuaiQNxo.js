@@ -1,0 +1,1 @@
+import{d as t,o as n,m as p,e as s}from"./index-DRKhYR8k.js";const m=t({__name:"EmptyState",props:{description:{}},setup(e){return(c,r)=>{const o=s("el-empty");return n(),p(o,{description:e.description||"暂无数据"},null,8,["description"])}}});export{m as _};

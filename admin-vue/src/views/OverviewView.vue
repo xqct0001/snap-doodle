@@ -1,64 +1,50 @@
 <template>
   <AdminLayout @refresh="load">
-    <template #topbar>
-      <div class="ops-lab-topbar">
-        <span>Operations Control</span>
-        <em>实时经营状态</em>
-      </div>
-    </template>
-
-    <div class="ops-page ops-lab-page overview-lab-page">
-      <section class="lab-hero">
-        <div>
-          <span class="lab-kicker">Control Room</span>
-          <h1>运营总览</h1>
-          <p>把用户、生成、支付和模型健康度压缩到一个首屏，先判断哪里需要处理，再进入对应模块。</p>
-        </div>
-        <el-button type="primary" @click="load">刷新总览</el-button>
-      </section>
-
-      <section class="lab-metrics">
-        <article v-for="item in metrics" :key="item.label" class="lab-metric">
+    <div class="ops-page ops-page-overview">
+      <section class="ops-stat-board">
+        <article v-for="item in metrics" :key="item.label" class="ops-stat">
           <span>{{ item.label }}</span>
           <strong>{{ item.value }}</strong>
-          <small>{{ item.hint }}</small>
+          <em>{{ item.hint }}</em>
         </article>
       </section>
 
-      <section class="lab-grid overview-lab-grid">
-        <article class="lab-panel lab-panel-dark">
-          <div class="lab-panel-head">
+      <section class="ops-grid ops-grid-2">
+        <article class="ops-panel ops-panel-ink">
+          <div class="ops-panel-head">
             <div>
-              <span class="lab-kicker">Live Signals</span>
+              <span class="ops-eyebrow">Live Signals</span>
               <h2>运营信号</h2>
             </div>
             <el-tag type="success">Live</el-tag>
           </div>
-          <div class="lab-signal-list">
-            <div v-for="item in statusRows" :key="item.label" class="lab-signal-row">
+          <div class="ops-signal-list">
+            <div v-for="item in statusRows" :key="item.label" class="ops-signal-row">
               <span>{{ item.label }}</span>
               <strong>{{ item.value }}</strong>
             </div>
           </div>
         </article>
 
-        <article class="lab-panel">
-          <div class="lab-panel-head">
+        <article class="ops-panel">
+          <div class="ops-panel-head">
             <div>
-              <span class="lab-kicker">Style Demand</span>
+              <span class="ops-eyebrow">Style Demand</span>
               <h2>热门灵感卡</h2>
             </div>
             <el-tag>{{ topStyles.length }} styles</el-tag>
           </div>
-          <el-table class="lab-data-table" :data="topStyles" height="calc(100vh - 430px)">
-            <el-table-column prop="styleId" label="styleId" min-width="150" show-overflow-tooltip />
-            <el-table-column label="名称" min-width="180" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.styleName || row.name || '-' }}</template>
-            </el-table-column>
-            <el-table-column label="生成数" width="120">
-              <template #default="{ row }">{{ row.generateCount ?? row.count ?? 0 }}</template>
-            </el-table-column>
-          </el-table>
+          <div class="ops-table-wrap">
+            <el-table class="ops-data-table" :data="topStyles">
+              <el-table-column prop="styleId" label="styleId" min-width="150" show-overflow-tooltip />
+              <el-table-column label="名称" min-width="180" show-overflow-tooltip>
+                <template #default="{ row }">{{ row.styleName || row.name || '-' }}</template>
+              </el-table-column>
+              <el-table-column label="生成数" width="120">
+                <template #default="{ row }">{{ row.generateCount ?? row.count ?? 0 }}</template>
+              </el-table-column>
+            </el-table>
+          </div>
           <EmptyState v-if="!topStyles.length" description="暂无排行数据" />
         </article>
       </section>

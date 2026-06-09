@@ -1,62 +1,60 @@
 <template>
   <AdminLayout @refresh="load">
-    <template #topbar>
-      <div class="ops-lab-topbar">
-        <span>Commerce Desk</span>
-        <em>{{ plans.length }} plans · {{ orders.length }} orders</em>
-      </div>
-    </template>
-
-    <div class="ops-page ops-lab-page commerce-lab-page">
-      <section class="lab-hero">
-        <div>
-          <span class="lab-kicker">Commercial Console</span>
-          <h1>套餐与订单</h1>
-          <p>左侧维护套餐，右侧处理订单查询和草稿创建；真实支付状态与后台草稿操作分区显示。</p>
-        </div>
-        <el-button type="primary" @click="load">刷新商业化数据</el-button>
-      </section>
-
-      <section class="lab-metrics">
-        <article v-for="item in metrics" :key="item.label" class="lab-metric">
+    <div class="ops-page ops-page-payments">
+      <section class="ops-stat-board">
+        <article v-for="item in metrics" :key="item.label" class="ops-stat">
           <span>{{ item.label }}</span>
           <strong>{{ item.value }}</strong>
-          <small>{{ item.hint }}</small>
+          <em>{{ item.hint }}</em>
         </article>
       </section>
 
-      <section class="lab-grid commerce-lab-grid">
-        <article class="lab-panel commerce-plan-panel">
-          <div class="lab-panel-head">
-            <div>
-              <span class="lab-kicker">Plan Studio</span>
-              <h2>套餐配置</h2>
-            </div>
-            <div class="inline-actions">
-              <el-button @click="resetPlan">新建套餐</el-button>
-              <el-button type="primary" @click="savePlan">保存套餐</el-button>
-            </div>
+      <section class="ops-summary-strip ops-payment-status">
+        <div>
+          <span class="ops-eyebrow">Payment Status</span>
+          <strong>{{ scaffoldMessage }}</strong>
+        </div>
+        <el-tag type="warning">reserved</el-tag>
+      </section>
+
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Plan Studio</span>
+            <h2>套餐配置</h2>
           </div>
-          <div class="lab-panel-body">
-            <el-form label-position="top" @submit.prevent>
-              <div class="lab-form-grid">
-                <el-form-item label="planId"><el-input v-model="plan.planId" /></el-form-item>
-                <el-form-item label="标题"><el-input v-model="plan.title" /></el-form-item>
-                <el-form-item label="基础额度"><el-input-number v-model="plan.credits" :min="1" /></el-form-item>
-                <el-form-item label="赠送额度"><el-input-number v-model="plan.bonusCredits" :min="0" /></el-form-item>
-                <el-form-item label="价格（分）"><el-input-number v-model="plan.priceFen" :min="0" /></el-form-item>
-                <el-form-item label="币种"><el-input v-model="plan.currency" /></el-form-item>
-                <el-form-item label="排序"><el-input-number v-model="plan.sortOrder" /></el-form-item>
-                <el-form-item label="状态">
-                  <el-select v-model="plan.status">
-                    <el-option label="启用" value="active" />
-                    <el-option label="下架" value="archived" />
-                  </el-select>
-                </el-form-item>
-              </div>
-              <el-form-item label="描述"><el-input v-model="plan.description" type="textarea" :rows="2" /></el-form-item>
-            </el-form>
-            <el-table class="lab-data-table" :data="plans" height="260" @row-click="selectPlan">
+          <div class="ops-inline-actions">
+            <el-button @click="resetPlan">新建套餐</el-button>
+            <el-button type="primary" @click="savePlan">保存套餐</el-button>
+          </div>
+        </div>
+        <div class="ops-panel-body">
+          <el-form label-position="top" @submit.prevent>
+            <div class="ops-form-grid">
+              <el-form-item label="planId"><el-input v-model="plan.planId" /></el-form-item>
+              <el-form-item label="标题"><el-input v-model="plan.title" /></el-form-item>
+              <el-form-item label="基础额度"><el-input-number v-model="plan.credits" :min="1" /></el-form-item>
+              <el-form-item label="赠送额度"><el-input-number v-model="plan.bonusCredits" :min="0" /></el-form-item>
+              <el-form-item label="价格（分）"><el-input-number v-model="plan.priceFen" :min="0" /></el-form-item>
+              <el-form-item label="币种"><el-input v-model="plan.currency" /></el-form-item>
+              <el-form-item label="排序"><el-input-number v-model="plan.sortOrder" /></el-form-item>
+              <el-form-item label="状态">
+                <el-select v-model="plan.status">
+                  <el-option label="启用" value="active" />
+                  <el-option label="下架" value="archived" />
+                </el-select>
+              </el-form-item>
+            </div>
+            <el-form-item label="描述"><el-input v-model="plan.description" type="textarea" :rows="2" /></el-form-item>
+          </el-form>
+
+          <div class="ops-danger-bar">
+            <strong>下架套餐</strong>
+            <span>下架只归档套餐配置，不删除历史订单。</span>
+          </div>
+
+          <div class="ops-table-wrap">
+            <el-table class="ops-data-table" :data="plans" @row-click="selectPlan">
               <el-table-column prop="planId" label="planId" min-width="130" show-overflow-tooltip />
               <el-table-column prop="title" label="标题" min-width="140" />
               <el-table-column prop="credits" label="额度" width="90" />
@@ -67,63 +65,60 @@
                 <template #default="{ row }"><el-button text type="danger" @click.stop="archivePlan(row.planId)">下架</el-button></template>
               </el-table-column>
             </el-table>
-            <EmptyState v-if="!plans.length" description="暂无套餐，保存套餐后会显示在这里" />
           </div>
-        </article>
+          <EmptyState v-if="!plans.length" description="暂无套餐，保存套餐后会显示在这里" />
+        </div>
+      </section>
 
-        <article class="lab-panel commerce-order-panel">
-          <div class="lab-panel-head">
-            <div>
-              <span class="lab-kicker">Order Queue</span>
-              <h2>订单队列</h2>
-            </div>
-            <el-button :disabled="!canCreateOrderDraft" :title="orderDraftTitle" @click="createOrderDraft">创建草稿订单</el-button>
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Order Queue</span>
+            <h2>订单队列</h2>
           </div>
-          <div class="lab-panel-body">
-            <el-alert
-              class="inline-alert"
-              type="warning"
-              :title="scaffoldMessage"
-              show-icon
-              :closable="false"
-            />
-            <div class="lab-filter-rack commerce-filter-rack">
-              <el-input v-model="orderFilters.userKey" clearable placeholder="过滤 userKey" />
-              <el-input v-model="orderFilters.planId" clearable placeholder="过滤 planId" />
-              <el-select v-model="orderFilters.status" clearable placeholder="过滤状态">
-                <el-option label="DRAFT" value="DRAFT" />
-                <el-option label="PAID" value="PAID" />
-                <el-option label="CLOSED" value="CLOSED" />
-              </el-select>
-              <el-button type="primary" @click="load">查询订单</el-button>
-            </div>
-            <div class="lab-filter-rack commerce-draft-rack">
-              <el-input v-model="order.userKey" placeholder="草稿 userKey" />
-              <el-input v-model="order.planId" placeholder="草稿 planId" />
-              <el-input v-model="order.remark" placeholder="remark" />
-            </div>
-            <el-table class="lab-data-table" :data="orders" height="calc(100vh - 555px)" @row-click="openOrderDrawer">
+          <el-button :disabled="!canCreateOrderDraft" :title="orderDraftTitle" @click="createOrderDraft">创建草稿订单</el-button>
+        </div>
+        <div class="ops-panel-body">
+          <div class="ops-command-fields ops-command-fields-4">
+            <el-input v-model="orderFilters.userKey" clearable placeholder="过滤 userKey" />
+            <el-input v-model="orderFilters.planId" clearable placeholder="过滤 planId" />
+            <el-select v-model="orderFilters.status" clearable placeholder="过滤状态">
+              <el-option label="DRAFT" value="DRAFT" />
+              <el-option label="PAID" value="PAID" />
+              <el-option label="CLOSED" value="CLOSED" />
+            </el-select>
+            <el-button type="primary" @click="load">查询订单</el-button>
+          </div>
+
+          <div class="ops-draft-row">
+            <el-input v-model="order.userKey" placeholder="草稿 userKey" />
+            <el-input v-model="order.planId" placeholder="草稿 planId" />
+            <el-input v-model="order.remark" placeholder="remark" />
+          </div>
+
+          <div class="ops-table-wrap">
+            <el-table class="ops-data-table" :data="orders" @row-click="openOrderDrawer">
               <el-table-column prop="orderId" label="orderId" min-width="180" show-overflow-tooltip />
-              <el-table-column prop="userKey" label="userKey" min-width="160" show-overflow-tooltip />
-              <el-table-column prop="planId" label="planId" width="130" />
+              <el-table-column prop="userKey" label="userKey" min-width="150" show-overflow-tooltip />
+              <el-table-column prop="planId" label="planId" width="120" />
               <el-table-column prop="status" label="状态" width="100" />
               <el-table-column prop="priceFen" label="价格分" width="100" />
               <el-table-column prop="credits" label="额度" width="90" />
-              <el-table-column prop="createdAt" label="时间" min-width="180" show-overflow-tooltip />
+              <el-table-column prop="createdAt" label="时间" min-width="170" show-overflow-tooltip />
             </el-table>
-            <EmptyState v-if="!orders.length" description="暂无支付订单" />
           </div>
-        </article>
+          <EmptyState v-if="!orders.length" description="暂无支付订单" />
+        </div>
       </section>
 
-      <el-drawer v-model="orderDrawerVisible" class="payment-order-drawer" size="620px" title="订单详情">
-        <div class="ops-drawer-body">
-          <div v-if="selectedOrder" class="ops-detail-kpis">
+      <el-drawer v-model="orderDrawerVisible" class="control-drawer payment-order-drawer" size="620px" title="订单详情">
+        <div class="drawer-stack">
+          <div v-if="selectedOrder" class="detail-kpis">
             <div><span>订单</span><strong>{{ selectedOrder.orderId || '-' }}</strong></div>
             <div><span>状态</span><strong>{{ selectedOrder.status || '-' }}</strong></div>
             <div><span>额度</span><strong>{{ selectedOrder.credits || '-' }}</strong></div>
           </div>
-          <pre class="ops-json-view">{{ prettyJson(selectedOrder) }}</pre>
+          <pre class="json-view">{{ prettyJson(selectedOrder) }}</pre>
         </div>
       </el-drawer>
     </div>
@@ -171,6 +166,9 @@ async function load() {
   plans.value = planRes.plans || []
   orders.value = orderRes.orders || []
   scaffold.value = statusRes
+  if (!plan.planId && plans.value.length) {
+    selectPlan(plans.value[0])
+  }
 }
 
 function resetPlan() {

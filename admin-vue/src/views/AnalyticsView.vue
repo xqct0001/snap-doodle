@@ -1,61 +1,73 @@
 <template>
   <AdminLayout @refresh="load">
-    <template #topbar>
-      <div class="ops-page-header">
-        <div>
-          <h2>AI 运营分析</h2>
-          <p>把风格热度、模型使用、成功率和报告产出放到同一个运营看板里。</p>
+    <div class="ops-page ops-page-analytics">
+      <section class="ops-command-bar">
+        <div class="ops-command-fields ops-command-fields-analysis">
+          <div class="ops-field">
+            <span>统计窗口</span>
+            <el-input-number v-model="periodDays" :min="1" :max="180" />
+          </div>
+          <el-tag>{{ periodDays }} 天窗口</el-tag>
+          <p>统计数据用于发现风格、模型和失败拦截变化。</p>
+          <div class="ops-inline-actions">
+            <el-button @click="load">刷新统计</el-button>
+            <el-button :loading="analysisLoading" type="primary" @click="runAiAnalysis">生成 AI 分析报告</el-button>
+          </div>
         </div>
-      </div>
-    </template>
-    <div class="ops-page analytics-ops-page">
+      </section>
 
-    <section class="surface ops-filter-panel">
-      <div class="ops-filter-grid">
-        <el-input-number v-model="periodDays" :min="1" :max="180" />
-        <el-tag>{{ periodDays }} 天窗口</el-tag>
-        <span class="muted">统计数据用于发现风格、模型和失败拦截变化</span>
-        <span />
-        <div class="ops-filter-actions">
-          <el-button type="primary" @click="load">刷新</el-button>
-        </div>
-      </div>
+    <section class="ops-stat-board ops-stat-board-dense">
+      <article v-for="item in metrics" :key="item.label" class="ops-stat">
+        <span>{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </article>
     </section>
 
-    <MetricGrid :items="metrics" />
-    <div class="section-grid two-col">
-      <section class="surface ops-table-panel">
-        <div class="panel-head"><h2>热门风格</h2></div>
-        <div class="panel-body">
-          <el-table class="ops-data-table" :data="styles" height="max(240px, calc(100vh - 560px))">
+    <section class="ops-grid ops-grid-2">
+      <article class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Style Demand</span>
+            <h2>热门风格</h2>
+          </div>
+        </div>
+        <div class="ops-table-wrap">
+          <el-table class="ops-data-table" :data="styles">
             <el-table-column prop="styleId" label="styleId" min-width="140" />
             <el-table-column prop="styleName" label="名称" min-width="140" />
             <el-table-column prop="generateCount" label="生成次数" width="110" />
             <el-table-column prop="avgDuration" label="平均耗时" width="120" />
           </el-table>
-          <EmptyState v-if="!styles.length" description="暂无风格统计" />
         </div>
-      </section>
-      <section class="surface ops-table-panel">
-        <div class="panel-head"><h2>模型使用</h2></div>
-        <div class="panel-body">
-          <el-table class="ops-data-table" :data="models" height="max(240px, calc(100vh - 560px))">
+        <EmptyState v-if="!styles.length" description="暂无风格统计" />
+      </article>
+
+      <article class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Model Usage</span>
+            <h2>模型使用</h2>
+          </div>
+        </div>
+        <div class="ops-table-wrap">
+          <el-table class="ops-data-table" :data="models">
             <el-table-column prop="model" label="模型" min-width="180" />
             <el-table-column prop="generateCount" label="次数" width="110" />
           </el-table>
-          <EmptyState v-if="!models.length" description="暂无模型统计" />
         </div>
-      </section>
-    </div>
-    <section class="surface ops-table-panel analytics-contract">
-      <div class="panel-head">
-        <h2>AI 分析报告</h2>
-        <div class="inline-actions">
-          <el-button :loading="analysisLoading" @click="runAiAnalysis">生成 AI 分析报告</el-button>
-          <el-tag>{{ latestReport.status || aiAnalysis.status || 'reserved' }}</el-tag>
+        <EmptyState v-if="!models.length" description="暂无模型统计" />
+      </article>
+    </section>
+
+    <section class="ops-panel ops-report-panel">
+      <div class="ops-panel-head">
+        <div>
+          <span class="ops-eyebrow">Report Inspector</span>
+          <h2>AI 分析报告</h2>
         </div>
+        <el-tag>{{ latestReport.status || aiAnalysis.status || 'reserved' }}</el-tag>
       </div>
-      <div class="panel-body">
+      <div class="ops-panel-body">
         <el-alert v-if="analysisResult" class="inline-alert" type="success" show-icon :closable="false" :title="analysisResultTitle" />
         <el-descriptions :column="2" border v-if="hasReport">
           <el-descriptions-item label="reportId">{{ latestReport.reportId || '-' }}</el-descriptions-item>
@@ -67,7 +79,8 @@
           <el-descriptions-item label="后台 action">{{ aiAnalysis.action || 'runStyleAiAnalysis' }}</el-descriptions-item>
           <el-descriptions-item label="状态">{{ aiAnalysis.status || 'reserved' }}</el-descriptions-item>
         </el-descriptions>
-        <pre class="ops-json-view">{{ prettyJson(hasReport ? latestReport : aiAnalysis) }}</pre>
+        <h3>完整 JSON</h3>
+        <pre class="json-view">{{ prettyJson(hasReport ? latestReport : aiAnalysis) }}</pre>
       </div>
     </section>
     </div>
@@ -79,7 +92,6 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminLayout from '@/components/AdminLayout.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import MetricGrid from '@/components/MetricGrid.vue'
 import { useAdminStore } from '@/stores/adminStore'
 import { asArray, asRecord, dateText, metricValue, prettyJson } from './helpers'
 

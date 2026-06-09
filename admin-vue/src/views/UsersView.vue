@@ -1,14 +1,5 @@
 <template>
   <AdminLayout @refresh="loadUsers">
-    <template #topbar>
-      <div class="ops-page-header">
-        <div>
-          <h2>用户运营工作台</h2>
-          <p>面向运营处理：快速发现异常用户、判断风险与价值，并完成冻结、备注、额度调整。</p>
-        </div>
-      </div>
-    </template>
-
     <div class="ops-page user-ops-page">
       <MetricGrid :items="metrics" />
 
@@ -67,7 +58,6 @@
           <el-table
             class="ops-data-table user-ops-table"
             :data="visibleUsers"
-            height="calc(100vh - 360px)"
             row-key="userKey"
             @row-click="handleRowClick"
           >
@@ -136,7 +126,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="操作" width="188" fixed="right">
+            <el-table-column label="操作" width="236" fixed="right">
               <template #default="{ row }">
                 <div class="row-actions">
                   <el-button text type="primary" @click.stop="openUserDrawer(row, 'overview')">详情</el-button>

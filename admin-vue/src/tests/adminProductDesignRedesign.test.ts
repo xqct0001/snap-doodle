@@ -6,54 +6,42 @@ function source(path: string) {
   return readFileSync(join(process.cwd(), path), 'utf8')
 }
 
-const redesignedPages = [
-  ['src/views/OverviewView.vue', 'overview-lab-page'],
-  ['src/views/CreditsView.vue', 'ledger-lab-page'],
-  ['src/views/PaymentsView.vue', 'commerce-lab-page'],
-  ['src/views/ModelsView.vue', 'model-lab-page'],
-  ['src/views/AuditView.vue', 'audit-lab-page']
-] as const
-
 describe('Product Design admin redesign contract', () => {
-  it('moves the requested admin pages onto a new operations lab workspace system', () => {
-    for (const [path, pageClass] of redesignedPages) {
-      const page = source(path)
-
-      expect(page, path).toContain('ops-lab-page')
-      expect(page, path).toContain(pageClass)
-      expect(page, path).toContain('lab-hero')
-      expect(page, path).toContain('lab-panel')
-      expect(page, path).toContain('ops-lab-topbar')
-      expect(page, path).not.toContain('studio-page')
-      expect(page, path).not.toContain('studio-title-row')
-      expect(page, path).not.toContain('command-hero')
-      expect(page, path).not.toContain('ops-page-header')
-      expect(page, path).not.toContain('ops-filter-panel')
-      expect(page, path).not.toContain('ops-table-panel')
-    }
-  })
-
-  it('keeps the original CloudBase actions wired while changing the UI shell', () => {
-    expect(source('src/views/OverviewView.vue')).toContain("'getOverview'")
-    expect(source('src/views/CreditsView.vue')).toContain("'listCreditLogs'")
-    expect(source('src/views/PaymentsView.vue')).toContain("'listPaymentPlans'")
-    expect(source('src/views/PaymentsView.vue')).toContain("'savePaymentPlan'")
-    expect(source('src/views/PaymentsView.vue')).toContain("'createPaymentOrderDraft'")
-    expect(source('src/views/ModelsView.vue')).toContain("'listModelProviders'")
-    expect(source('src/views/ModelsView.vue')).toContain("'saveModelProvider'")
-    expect(source('src/views/ModelsView.vue')).toContain("'activateGenerationProfile'")
-    expect(source('src/views/AuditView.vue')).toContain("'listAuditLogs'")
-  })
-
-  it('defines a distinct Product Design visual language for the redesigned admin surfaces', () => {
+  it('defines a light enterprise admin visual language for the replacement UI', () => {
     const css = source('src/assets/main.scss')
 
-    expect(css).toContain('.ops-lab-page')
-    expect(css).toContain('.lab-hero')
-    expect(css).toContain('.lab-panel')
-    expect(css).toContain('.lab-metrics')
-    expect(css).toContain('.lab-filter-rack')
-    expect(css).toContain('.lab-data-table')
-    expect(css).toContain('.lab-side-rail')
+    expect(css).toContain('--ops-canvas')
+    expect(css).toContain('--ops-primary')
+    expect(css).toContain('--ops-accent')
+    expect(css).toContain('.control-admin-shell')
+    expect(css).toContain('.control-topbar')
+    expect(css).toContain('.control-titlebar')
+    expect(css).toContain('--control-header-height')
+    expect(css).toContain('.ops-page')
+    expect(css).not.toContain('.ops-page-head')
+    expect(css).toContain('.ops-stat-board')
+    expect(css).toContain('.ops-command-bar')
+    expect(css).toContain('.ops-panel')
+    expect(css).toContain('.ops-data-table')
+    expect(css).toContain('.control-drawer')
+  })
+
+  it('removes the abandoned template and experimental visual systems from the target stylesheet', () => {
+    const css = source('src/assets/main.scss')
+
+    expect(css).not.toContain('.template-admin-shell')
+    expect(css).not.toContain('.template-card')
+    expect(css).not.toContain('.template-data-table')
+    expect(css).not.toContain('.enterprise-page')
+    expect(css).not.toContain('.ops-lab-page')
+    expect(css).not.toContain('.lab-panel')
+    expect(css).not.toContain('.style-board-page')
+  })
+
+  it('does not import a template API contract over the existing CloudBase admin API', () => {
+    expect(source('src/api/adminApi.ts')).toContain("action: 'admin'")
+    expect(source('src/api/adminApi.ts')).toContain('adminAction')
+    expect(source('src/stores/adminStore.ts')).toContain('saveAdminSession')
+    expect(source('src/stores/adminStore.ts')).toContain('call<T = unknown>')
   })
 })

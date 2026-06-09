@@ -1,181 +1,183 @@
 <template>
   <AdminLayout @refresh="load">
-    <template #topbar>
-      <div class="ops-lab-topbar">
-        <span>Model Runtime</span>
-        <em>{{ providers.length }} providers · {{ profiles.length }} profiles</em>
-      </div>
-    </template>
-
-    <div class="ops-page ops-lab-page model-lab-page">
-      <section class="lab-hero">
+    <div class="ops-page ops-page-models">
+      <section class="ops-summary-strip model-inspector">
         <div>
-          <span class="lab-kicker">Runtime Console</span>
-          <h1>模型配置中心</h1>
-          <p>把供应商、接口模板、连接测试和运行切换放在一张控制台里，降低切换与排障成本。</p>
+          <span class="ops-eyebrow">Runtime Inventory</span>
+          <strong>{{ providers.length }} providers · {{ profiles.length }} profiles</strong>
         </div>
-        <el-button type="primary" @click="load">刷新配置</el-button>
+        <el-tag type="success">active runtime</el-tag>
       </section>
 
-      <section class="lab-grid model-lab-grid">
-        <article class="lab-panel model-inventory-panel">
-          <div class="lab-panel-head">
-            <div>
-              <span class="lab-kicker">Provider Fleet</span>
-              <h2>供应商清单</h2>
-            </div>
-            <el-button type="primary" @click="resetProvider">新增供应商</el-button>
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Provider Fleet</span>
+            <h2>供应商清单</h2>
           </div>
-          <el-table class="lab-data-table" :data="providers" height="calc(50vh - 170px)" @row-click="selectProvider">
+          <el-button type="primary" @click="resetProvider">新增供应商</el-button>
+        </div>
+        <div class="ops-table-wrap">
+          <el-table class="ops-data-table" :data="providers" @row-click="selectProvider">
             <el-table-column prop="providerId" label="providerId" min-width="150" show-overflow-tooltip />
             <el-table-column prop="name" label="名称" min-width="130" show-overflow-tooltip />
             <el-table-column label="状态" width="100">
               <template #default="{ row }"><el-tag :type="tagType(row.status)">{{ row.status || 'active' }}</el-tag></template>
             </el-table-column>
-            <el-table-column label="当前" width="80">
+            <el-table-column label="当前" width="82">
               <template #default="{ row }"><el-tag v-if="row.isActive" type="success">当前</el-tag></template>
             </el-table-column>
             <el-table-column prop="defaultImageModel" label="默认模型" min-width="160" show-overflow-tooltip />
             <el-table-column label="Key" width="110">
               <template #default="{ row }">{{ row.hasApiKey ? row.apiKeyMasked || '已保存' : '未保存' }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="170" fixed="right">
+            <el-table-column label="操作" width="160">
               <template #default="{ row }">
                 <el-button text @click.stop="testProvider(row.providerId)">测试</el-button>
                 <el-button text type="danger" @click.stop="archiveProvider(row.providerId)">归档</el-button>
               </template>
             </el-table-column>
           </el-table>
+        </div>
+      </section>
 
-          <div class="lab-panel-head lab-panel-head-secondary">
-            <div>
-              <span class="lab-kicker">Protocol Templates</span>
-              <h2>接口模板</h2>
-            </div>
-            <el-button type="primary" @click="resetProfile">新建模板</el-button>
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Protocol Templates</span>
+            <h2>接口模板</h2>
           </div>
-          <el-table class="lab-data-table" :data="profiles" height="calc(50vh - 185px)" @row-click="selectProfile">
+          <el-button type="primary" @click="resetProfile">新建模板</el-button>
+        </div>
+        <div class="ops-table-wrap">
+          <el-table class="ops-data-table" :data="profiles" @row-click="selectProfile">
             <el-table-column prop="profileId" label="profileId" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="protocolLabel" label="协议" min-width="180" show-overflow-tooltip />
+            <el-table-column prop="protocolLabel" label="协议" min-width="200" show-overflow-tooltip />
             <el-table-column label="适配" width="110">
               <template #default="{ row }">
                 <el-tag :type="row.adapterStatus === 'supported' ? 'success' : 'warning'">{{ row.adapterStatus }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="当前" width="80">
+            <el-table-column label="当前" width="82">
               <template #default="{ row }"><el-tag v-if="row.isActive" type="success">当前</el-tag></template>
             </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column label="操作" width="150">
               <template #default="{ row }">
                 <el-button text @click.stop="activateProfile(row.profileId)">启用</el-button>
                 <el-button text type="danger" @click.stop="archiveProfile(row.profileId)">归档</el-button>
               </template>
             </el-table-column>
           </el-table>
-        </article>
+        </div>
+      </section>
 
-        <article class="lab-panel model-editor-panel">
-          <div class="lab-panel-head">
-            <div>
-              <span class="lab-kicker">Provider Editor</span>
-              <h2>供应商编辑</h2>
-            </div>
-            <div class="inline-actions">
-              <el-button type="primary" @click="saveProvider">保存供应商</el-button>
-              <el-button type="success" @click="activateProvider">设为当前</el-button>
-            </div>
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Provider Editor</span>
+            <h2>供应商编辑</h2>
           </div>
-          <div class="lab-panel-body model-editor-body">
-            <el-form label-position="top" @submit.prevent>
-              <div class="lab-form-grid">
-                <el-form-item label="providerId"><el-input v-model="provider.providerId" /></el-form-item>
-                <el-form-item label="名称"><el-input v-model="provider.name" /></el-form-item>
-                <el-form-item label="Base URL"><el-input v-model="provider.baseUrl" /></el-form-item>
-                <el-form-item label="API Key">
-                  <el-input v-model="provider.apiKey" type="password" show-password :placeholder="apiKeyPlaceholder" />
-                </el-form-item>
-                <el-form-item label="默认图片模型"><el-input v-model="provider.defaultImageModel" /></el-form-item>
-                <el-form-item label="AI 建卡模型"><el-input v-model="provider.analysisModel" /></el-form-item>
-                <el-form-item label="排序"><el-input-number v-model="provider.sortOrder" /></el-form-item>
-                <el-form-item label="状态">
-                  <el-select v-model="provider.status">
-                    <el-option label="启用" value="active" />
-                    <el-option label="归档" value="archived" />
-                  </el-select>
-                </el-form-item>
-              </div>
-              <el-form-item label="可选图片模型"><el-input v-model="provider.models" type="textarea" :rows="3" /></el-form-item>
-              <el-form-item label="全部模型缓存"><el-input v-model="provider.allModels" type="textarea" :rows="3" /></el-form-item>
-              <el-form-item label="备注"><el-input v-model="provider.notes" type="textarea" :rows="2" /></el-form-item>
-              <div class="inline-actions">
-                <el-button @click="discoverModels()">拉取并保存模型</el-button>
-                <el-button @click="testProvider()">测试连接</el-button>
-              </div>
-            </el-form>
-            <el-alert v-if="providerResult" class="inline-alert" type="info" :closable="false" show-icon :title="providerResultTitle" />
-            <pre v-if="providerResult" class="ops-json-view">{{ prettyJson(providerResult) }}</pre>
+          <div class="ops-inline-actions">
+            <el-button type="primary" @click="saveProvider">保存供应商</el-button>
+            <el-button type="success" @click="activateProvider">设为当前</el-button>
           </div>
+        </div>
+        <div class="ops-panel-body">
+          <el-form label-position="top" @submit.prevent>
+            <div class="ops-form-grid">
+              <el-form-item label="providerId"><el-input v-model="provider.providerId" /></el-form-item>
+              <el-form-item label="名称"><el-input v-model="provider.name" /></el-form-item>
+              <el-form-item label="Base URL"><el-input v-model="provider.baseUrl" /></el-form-item>
+              <el-form-item label="API Key">
+                <el-input v-model="provider.apiKey" type="password" show-password :placeholder="apiKeyPlaceholder" />
+              </el-form-item>
+              <el-form-item label="默认图片模型"><el-input v-model="provider.defaultImageModel" /></el-form-item>
+              <el-form-item label="AI 建卡模型"><el-input v-model="provider.analysisModel" /></el-form-item>
+              <el-form-item label="排序"><el-input-number v-model="provider.sortOrder" /></el-form-item>
+              <el-form-item label="状态">
+                <el-select v-model="provider.status">
+                  <el-option label="启用" value="active" />
+                  <el-option label="归档" value="archived" />
+                </el-select>
+              </el-form-item>
+            </div>
+            <el-form-item label="可选图片模型"><el-input v-model="provider.models" type="textarea" :rows="3" /></el-form-item>
+            <el-form-item label="全部模型缓存"><el-input v-model="provider.allModels" type="textarea" :rows="3" /></el-form-item>
+            <el-form-item label="备注"><el-input v-model="provider.notes" type="textarea" :rows="2" /></el-form-item>
+            <div class="ops-inline-actions">
+              <el-button @click="discoverModels()">拉取并保存模型</el-button>
+              <el-button @click="testProvider()">测试连接</el-button>
+            </div>
+          </el-form>
+          <el-alert v-if="providerResult" class="inline-alert" type="info" :closable="false" show-icon :title="providerResultTitle" />
+          <pre v-if="providerResult" class="json-view">{{ prettyJson(providerResult) }}</pre>
+        </div>
+      </section>
 
-          <div class="lab-panel-head lab-panel-head-secondary">
-            <div>
-              <span class="lab-kicker">Generation Protocol</span>
-              <h2>接口模板编辑</h2>
-            </div>
-            <div class="inline-actions">
-              <el-button type="primary" @click="saveProfile">保存模板</el-button>
-              <el-button type="success" @click="activateProfile()">设为当前</el-button>
-            </div>
+      <section class="ops-panel">
+        <div class="ops-panel-head">
+          <div>
+            <span class="ops-eyebrow">Generation Protocol</span>
+            <h2>接口模板编辑</h2>
           </div>
-          <div class="lab-panel-body model-editor-body">
-            <el-alert class="inline-alert" type="info" :closable="false" show-icon :title="profileHint" />
-            <el-form label-position="top" @submit.prevent>
-              <div class="lab-form-grid">
-                <el-form-item label="profileId"><el-input v-model="profile.profileId" /></el-form-item>
-                <el-form-item label="名称"><el-input v-model="profile.name" /></el-form-item>
-                <el-form-item label="协议">
-                  <el-select v-model="profile.protocol" @change="syncProtocolDefaults">
-                    <el-option label="OpenAI / 9Router 图片 JSON" value="openai-images-json" />
-                    <el-option label="通义万相图片接口" value="dashscope-wanx-image" />
-                    <el-option label="自定义 HTTP JSON" value="custom-http-json" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="接口路径"><el-input v-model="profile.endpointPath" /></el-form-item>
-                <el-form-item label="传图方式">
-                  <el-select v-model="profile.imageInputMode">
-                    <el-option label="Data URL 字段" value="dataUrlField" />
-                    <el-option label="不传图片字段" value="none" />
-                    <el-option label="仅文字生图" value="unsupported" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="图片字段"><el-input v-model="profile.imageField" /></el-form-item>
-                <el-form-item label="结果解析">
-                  <el-select v-model="profile.responseParser">
-                    <el-option label="自动识别图片" value="autoImage" />
-                    <el-option label="data[0].b64_json" value="dataB64Json" />
-                    <el-option label="data[0].url" value="dataUrl" />
-                    <el-option label="Responses 图片结果" value="responsesImageCall" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="状态">
-                  <el-select v-model="profile.status">
-                    <el-option label="启用" value="active" />
-                    <el-option label="归档" value="archived" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="size"><el-input v-model="profile.size" /></el-form-item>
-                <el-form-item label="quality"><el-input v-model="profile.quality" /></el-form-item>
-                <el-form-item label="background"><el-input v-model="profile.background" /></el-form-item>
-                <el-form-item label="imageDetail"><el-input v-model="profile.imageDetail" /></el-form-item>
-                <el-form-item label="outputFormat"><el-input v-model="profile.outputFormat" /></el-form-item>
-                <el-form-item label="responseFormat"><el-input v-model="profile.responseFormat" /></el-form-item>
-                <el-form-item label="支持图片"><el-switch v-model="profile.supportImage" /></el-form-item>
-                <el-form-item label="支持文字"><el-switch v-model="profile.supportText" /></el-form-item>
-                <el-form-item label="排序"><el-input-number v-model="profile.sortOrder" /></el-form-item>
-              </div>
-              <el-form-item label="备注"><el-input v-model="profile.notes" type="textarea" :rows="2" /></el-form-item>
-            </el-form>
+          <div class="ops-inline-actions">
+            <el-button type="primary" @click="saveProfile">保存模板</el-button>
+            <el-button type="success" @click="activateProfile()">设为当前</el-button>
           </div>
-        </article>
+        </div>
+        <div class="ops-panel-body">
+          <el-alert class="inline-alert" type="info" :closable="false" show-icon :title="profileHint" />
+          <el-form label-position="top" @submit.prevent>
+            <div class="ops-form-grid">
+              <el-form-item label="profileId"><el-input v-model="profile.profileId" /></el-form-item>
+              <el-form-item label="名称"><el-input v-model="profile.name" /></el-form-item>
+              <el-form-item label="协议">
+                <el-select v-model="profile.protocol" @change="syncProtocolDefaults">
+                  <el-option label="OpenAI / 9Router 图片 JSON" value="openai-images-json" />
+                  <el-option label="通义万相图片接口" value="dashscope-wanx-image" />
+                  <el-option label="自定义 HTTP JSON" value="custom-http-json" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="接口路径"><el-input v-model="profile.endpointPath" /></el-form-item>
+              <el-form-item label="传图方式">
+                <el-select v-model="profile.imageInputMode">
+                  <el-option label="Data URL 字段" value="dataUrlField" />
+                  <el-option label="不传图片字段" value="none" />
+                  <el-option label="仅文字生图" value="unsupported" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="图片字段"><el-input v-model="profile.imageField" /></el-form-item>
+              <el-form-item label="结果解析">
+                <el-select v-model="profile.responseParser">
+                  <el-option label="自动识别图片" value="autoImage" />
+                  <el-option label="data[0].b64_json" value="dataB64Json" />
+                  <el-option label="data[0].url" value="dataUrl" />
+                  <el-option label="Responses 图片结果" value="responsesImageCall" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="状态">
+                <el-select v-model="profile.status">
+                  <el-option label="启用" value="active" />
+                  <el-option label="归档" value="archived" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="size"><el-input v-model="profile.size" /></el-form-item>
+              <el-form-item label="quality"><el-input v-model="profile.quality" /></el-form-item>
+              <el-form-item label="background"><el-input v-model="profile.background" /></el-form-item>
+              <el-form-item label="imageDetail"><el-input v-model="profile.imageDetail" /></el-form-item>
+              <el-form-item label="outputFormat"><el-input v-model="profile.outputFormat" /></el-form-item>
+              <el-form-item label="responseFormat"><el-input v-model="profile.responseFormat" /></el-form-item>
+              <el-form-item label="支持图片"><el-switch v-model="profile.supportImage" /></el-form-item>
+              <el-form-item label="支持文字"><el-switch v-model="profile.supportText" /></el-form-item>
+              <el-form-item label="排序"><el-input-number v-model="profile.sortOrder" /></el-form-item>
+            </div>
+            <el-form-item label="备注"><el-input v-model="profile.notes" type="textarea" :rows="2" /></el-form-item>
+          </el-form>
+          <div class="ops-danger-bar">
+            <strong>归档动作</strong>
+            <span>供应商和接口模板归档会保留历史配置，当前运行项需先切换后再归档。</span>
+          </div>
+        </div>
       </section>
     </div>
   </AdminLayout>
@@ -225,6 +227,12 @@ async function load() {
   ])
   providers.value = providerRes.providers || []
   profiles.value = profileRes.profiles || []
+  if (!provider.providerId && providers.value.length) {
+    selectProvider(providers.value.find((item) => item.isActive) || providers.value[0])
+  }
+  if (!profiles.value.some((item) => item.profileId === profile.profileId) && profiles.value.length) {
+    selectProfile(profiles.value.find((item) => item.isActive) || profiles.value[0])
+  }
 }
 
 function resetProvider() {
